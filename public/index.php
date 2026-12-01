@@ -4,6 +4,7 @@ require_once '../app/config/config.php';
 require_once '../app/core/Controller.php';
 require_once '../app/core/Model.php';
 
+
 if (isset($_GET['area'])) {
     $area = $_GET['area'];
 } else {
@@ -22,7 +23,6 @@ if (isset($_GET['a'])) {
     $a = 'login';
 }
 
-// Id (opcional)
 if (isset($_GET['id'])) {
     $id = $_GET['id'];
 } else {

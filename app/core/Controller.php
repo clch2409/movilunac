@@ -4,13 +4,13 @@ class Controller {
 
   public function vista($ruta, $datos = []){
     extract($datos); // Convierte las llaves en variables
-    require '../app/views/layouts/header.php';
-    require '../app/views/' . $ruta . '.php';
-    require '../app/views/layouts/header.php';
+    require __DIR__ . '/../views/layouts/header.php';
+    require __DIR__ . '/../views/' . $ruta . '.php';
+    require __DIR__ . '/../views/layouts/footer.php';
   }
 
   public function redirigir($destino){
-    header('Location: ' . BASE_URL . 'index.php?' . $destino);
+    header('Location: ' . BASE_URL . '/index.php?' . $destino);
     exit;
   }
 
