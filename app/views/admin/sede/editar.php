@@ -9,7 +9,7 @@
     <div class="tarjeta-cabecera">
         <h3>Datos del Terrapuerto</h3>
     </div>
-    <form action="index.php?area=admin&c=sede&a=guardar" method="POST">
+    <form action="index.php?area=admin&c=sede&a=actualizar&id=<?= $sedeEncontrada['idSede'] ?>" method="POST">
         <div class="tarjeta-cuerpo">
             <div class="grilla-2">
                 <div class="form-grupo">

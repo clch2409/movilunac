@@ -1,6 +1,7 @@
 <?php
 
 require __DIR__ . '/../models/Usuario.php';
+require __DIR__ . '/../actions/LimpiarDatos.php';
 
 class AuthController extends Controller{
 
@@ -15,8 +16,8 @@ class AuthController extends Controller{
 
   public function validar(){
     $model = new Usuario();
-    $usuario = $model->sanitizarDatos($_POST['nombreUsuario']);
-    $contrasena = $model->sanitizarDatos($_POST['contrasena']);
+    $usuario = limpiarDatos($_POST['nombreUsuario']);
+    $contrasena = limpiarDatos($_POST['contrasena']);
     
     if (empty($usuario) || empty($contrasena)){
       $mensaje = "Todos los campos son obligatorios";

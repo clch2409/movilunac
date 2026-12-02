@@ -20,4 +20,41 @@ class Sede extends Model{
     return $sedeEncontrada;
   }
 
+  public function crearSede($nombre, $ciudad, $direccion, $telefono, $latitud, $longitud, $estado){
+    $prepare = $this->bd->prepare("INSERT INTO sede(nombre, ciudad, direccion, telefono, latitud, longitud, estado) VALUES (:nombre, :ciudad, :direccion, :telefono, :latitud, :longitud, :estado)");
+    $prepare->execute([
+      ":nombre" => $nombre,
+      ":ciudad" => $ciudad,
+      ":direccion" => $direccion,
+      ":telefono" => $telefono,
+      ":latitud" => $latitud,
+      ":longitud" => $longitud,
+      ":estado" => $estado
+    ]);
+    return $this->bd->lastInsertId();
+  }
+
+  public function actualizar($id, $nombre, $ciudad, $direccion, $telefono, $latitud, $longitud, $estado){
+    $prepare = $this->bd->prepare("UPDATE sede SET nombre = :nombre, ciudad = :ciudad, direccion = :direccion, telefono = :telefono, latitud = :latitud, longitud = :longitud, estado = :estado WHERE idSede = :id");
+    $prepare->execute([
+      ":id" => $id,
+      ":nombre" => $nombre,
+      ":ciudad" => $ciudad,
+      ":direccion" => $direccion,
+      ":telefono" => $telefono,
+      ":latitud" => $latitud,
+      ":longitud" => $longitud,
+      ":estado" => $estado
+    ]);
+    return $prepare->rowCount();
+  }
+
+  public function eliminar($id){
+    $prepare = $this->bd->prepare("UPDATE sede SET estado = 'inactiva' WHERE idSede = :id");
+    $prepare->execute([
+      ":id" => $id
+    ]);
+    return $prepare->rowCount();
+  }
+
 }

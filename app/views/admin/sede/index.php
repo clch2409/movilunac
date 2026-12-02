@@ -20,29 +20,33 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach($sedes as $sede): ?>
-                <tr>
-                    <td><?= $sede['idSede'] ?></td>
-                    <td><strong><?= $sede['nombre'] ?></strong></td>
-                    <td><?= $sede['ciudad'] ?></td>
-                    <td><?= $sede['direccion'] ?></td>
-                    <td><?= $sede['telefono'] ?></td>
-                    <td><?= $sede['latitud'] ?>, <?= $sede['longitud'] ?></td>
-                    <td><span class="badge <?= $sede['estado'] == 'activa' ? 'badge-exito' : 'badge-error' ?>"><?= ucfirst($sede['estado']) ?></span></td>
-                    <td>
-                        <div class="tabla-acciones">
-                            <a href="index.php?area=admin&c=sede&a=editar&id=<?= $sede['idSede'] ?>" class="btn btn-secundario btn-sm">
-                                <span class="material-symbols-outlined">edit</span>
-                            </a>
-                            <form action="index.php?area=admin&c=sede&a=eliminar&id=<?= $sede['idSede'] ?>" method="POST">
-                                <button type="submit" class="btn btn-peligro btn-sm">
-                                    <span class="material-symbols-outlined">delete</span>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
+            <?php if (empty($sedes)): ?>
+                <td colspan="8">No hay sedes registradas</td>
+            <?php else : ?>
+                <?php foreach($sedes as $sede): ?>
+                    <tr>
+                        <td><?= $sede['idSede'] ?></td>
+                        <td><strong><?= $sede['nombre'] ?></strong></td>
+                        <td><?= $sede['ciudad'] ?></td>
+                        <td><?= $sede['direccion'] ?></td>
+                        <td><?= $sede['telefono'] ?></td>
+                        <td><?= $sede['latitud'] ?>, <?= $sede['longitud'] ?></td>
+                        <td><span class="badge <?= $sede['estado'] == 'activa' ? 'badge-exito' : 'badge-error' ?>"><?= ucfirst($sede['estado']) ?></span></td>
+                        <td>
+                            <div class="tabla-acciones">
+                                <a href="index.php?area=admin&c=sede&a=editar&id=<?= $sede['idSede'] ?>" class="btn btn-secundario btn-sm">
+                                    <span class="material-symbols-outlined">edit</span>
+                                </a>
+                                <form action="index.php?area=admin&c=sede&a=eliminar&id=<?= $sede['idSede'] ?>" method="POST">
+                                    <button type="submit" class="btn btn-peligro btn-sm">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </tbody>
     </table>
 </div>

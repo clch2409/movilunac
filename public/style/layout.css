@@ -13,13 +13,12 @@
 
 .contenido-principal {
   flex: 1;
-  padding: var(--espacio-lg) 0 var(--espacio-xl);
+  padding: var(--espacio-xl) 0 2.5rem;
 }
 
 .navbar {
   background-color: var(--color-fondo-oscuro);
   color: var(--color-blanco);
-  box-shadow: var(--sombra-sm);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -42,7 +41,6 @@
   display: flex;
   align-items: center;
   gap: var(--espacio-sm);
-  letter-spacing: 0.3px;
 }
 
 .navbar-marca:hover {
@@ -50,36 +48,35 @@
 }
 
 .navbar-rol {
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
   background-color: var(--color-primario);
   color: var(--color-blanco);
-  padding: 0.15rem 0.5rem;
+  padding: 0.1rem 0.5rem;
   border-radius: var(--radio-sm);
 }
 
 .navbar-menu {
   display: flex;
   align-items: center;
-  gap: var(--espacio-xs);
+  gap: var(--espacio-sm);
   flex-wrap: wrap;
 }
 
 .navbar-enlace {
   color: var(--color-acento-suave);
-  font-size: 0.925rem;
+  font-size: 1rem;
   font-weight: 500;
-  padding: var(--espacio-sm) var(--espacio-md);
-  border-radius: var(--radio-md);
+  padding: var(--espacio-sm) 0.6rem;
+  border-bottom: 2px solid transparent;
   transition:
-    background-color var(--transicion),
+    border-color var(--transicion),
     color var(--transicion);
 }
 
 .navbar-enlace:hover,
 .navbar-enlace.activo {
-  background-color: var(--color-primario-oscuro);
+  border-bottom-color: var(--color-acento-suave);
   color: var(--color-blanco);
 }
 
@@ -87,7 +84,7 @@
   display: flex;
   align-items: center;
   gap: var(--espacio-md);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .navbar-nombre {
@@ -98,9 +95,9 @@
 .navbar-salir {
   background-color: var(--color-superficie-oscura);
   color: var(--color-blanco);
-  padding: 0.35rem 0.75rem;
+  padding: 0.3rem 0.8rem;
   border-radius: var(--radio-md);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 500;
   transition: background-color var(--transicion);
 }
@@ -156,7 +153,7 @@
   background-color: var(--color-superficie-oscura);
   color: var(--color-acento-suave);
   padding: var(--espacio-md) 0;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   text-align: center;
   margin-top: auto;
 }

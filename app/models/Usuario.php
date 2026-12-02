@@ -49,11 +49,5 @@ class Usuario extends Model{
     return "$nombre.$apPaterno@movilunac.pe";
   }
 
-  public function sanitizarDatos($dato){
-    $dato = htmlspecialchars($dato);
-    $dato = trim($dato);
-    $dato = stripslashes($dato);
 
-    return $dato;
-  }
 }

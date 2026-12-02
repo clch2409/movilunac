@@ -108,6 +108,8 @@
             </div>
         </div>
 
+        div.
+
         <div class="tarjeta-pie">
             <a href="index.php?area=admin&c=sede&a=index" class="btn btn-borde">Cancelar</a>
             <button type="submit" class="btn btn-primario">Guardar Sede</button>
