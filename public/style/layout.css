@@ -105,6 +105,10 @@
   transition: background-color var(--transicion);
 }
 
+.navbar-logo-texto {
+  width: 100px;
+}
+
 .navbar-salir:hover {
   background-color: var(--color-error);
   color: var(--color-blanco);

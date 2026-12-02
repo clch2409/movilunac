@@ -1,17 +1,15 @@
 <div class="login-contenedor">
     <div class="login-tarjeta">
         <div class="login-cabecera">
-            <h1 class="login-titulo">MovilUnac</h1>
-            <p class="login-subtitulo">Sistema de Gestión de Terrapuertos</p>
+            <img class="login-imagen" src="<?= BASE_URL ?>/img/logo.png" alt="Logo"/>
         </div>
 
         <div class="login-cuerpo">
-            <?php if (isset($_SESSION['mensaje'])): ?>
+            <?php if (!empty($_SESSION['mensaje_error'])): ?>
                 <div class="login-alerta-error">
-                    <?= htmlspecialchars($_SESSION['mensaje']) ?>
+                    <?= htmlspecialchars($_SESSION['mensaje_error']) ?>
                 </div>
             <?php endif; ?>
-
             <form action="<?= BASE_URL ?>/index.php?c=auth&a=validar" method="POST" autocomplete="off">
                 <div class="login-grupo">
                     <label for="email" class="login-etiqueta">Correo electrónico</label>

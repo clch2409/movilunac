@@ -61,3 +61,6 @@ if ($id == null) {
 } else {
     $controlador->$a($id);
 }
+
+unset($_SESSION['mensaje']);
+unset($_SESSION['mensaje_error']);

@@ -16,6 +16,7 @@ class Controller {
 
   public function verificarRol($rol){
     if (!isset($_SESSION['idrol']) || $_SESSION['idrol'] != $rol){
+      $_SESSION['mensaje'] = "Usted no tiene acceso a este apartado";
       $this->redirigir('c=auth&a=login');
     }
   }

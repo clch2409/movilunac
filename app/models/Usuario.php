@@ -43,8 +43,10 @@ class Usuario extends Model{
       "pass" => $password_hash,
       "id" => ROL_CLIENTE_ID,
     ]);
+  }
 
-
+  public function generarNombreUsuario($nombre, $apPaterno){
+    return "$nombre.$apPaterno@movilunac.pe";
   }
 
   public function sanitizarDatos($dato){

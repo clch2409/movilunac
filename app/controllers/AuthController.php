@@ -20,7 +20,7 @@ class AuthController extends Controller{
     
     if (empty($usuario) || empty($contrasena)){
       $mensaje = "Todos los campos son obligatorios";
-      $_SESSION['mensaje'] = $mensaje;
+      $_SESSION['mensaje_error'] = $mensaje;
       $this->redirigir("c=auth&a=login");
       return;
     }
@@ -44,7 +44,7 @@ class AuthController extends Controller{
     }
     else{
       $mensaje = "Ingrese correctamente sus datos";
-      $_SESSION['mensaje'] = $mensaje;
+      $_SESSION['mensaje_error'] = $mensaje;
       $this->redirigir("c=auth&a=login");
     }
   }

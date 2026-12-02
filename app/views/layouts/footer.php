@@ -1,8 +1,13 @@
-    <footer class="footer">
-        <div class="contenedor">
-            <p style="margin: 0;">MovilUnac &copy; <?= date('Y') ?> - Sistema de Gestión de Terrapuertos</p>
-        </div>
-    </footer>
+    </div>
+        </main>
+
+    <?php if (isset($_SESSION['idrol'])): ?>
+        <footer class="footer">
+            <div class="contenedor">
+                <p style="margin: 0;">MovilUnac &copy; <?= date('Y') ?> - Sistema de Gestión de Terrapuertos</p>
+            </div>
+        </footer>
+    <?php endif; ?>
 </div>
 
 <?php if (!empty($usarLeaflet)): ?>
