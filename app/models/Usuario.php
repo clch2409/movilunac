@@ -1,14 +1,7 @@
 <?php
 
 
-class UsuarioModel extends Model{
-
-  const roles = [
-    "admin" => 1,
-    "vendedor" => 2,
-    "cliente" => 3
-  ];
-
+class Usuario extends Model{
 
   public function validarLogin($usuario, $contrasena): array | bool{
     $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :usuario");
@@ -48,7 +41,7 @@ class UsuarioModel extends Model{
     $prepare -> execute([
       "user" => $usuario,
       "pass" => $password_hash,
-      "id" => UsuarioModel::roles['cliente']
+      "id" => ROL_CLIENTE_ID,
     ]);
 
 

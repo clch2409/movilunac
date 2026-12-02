@@ -1,0 +1,133 @@
+@import url("https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap");
+
+:root {
+  --color-primario: #0474c4;
+  --color-primario-oscuro: #06457f;
+  --color-secundario: #5379ae;
+  --color-acento-suave: #a8c4ec;
+  --color-superficie-oscura: #2c444c;
+  --color-fondo-oscuro: #262b40;
+
+  --color-fondo: #f4f7fa;
+  --color-blanco: #ffffff;
+  --color-texto: #262b40;
+  --color-texto-suave: #5379ae;
+  --color-borde: #d6e2f0;
+
+  --color-exito: #198754;
+  --color-exito-fondo: #e8f5e9;
+  --color-error: #dc3545;
+  --color-error-fondo: #fdecea;
+  --color-advertencia: #d97706;
+  --color-advertencia-fondo: #fef3c7;
+
+  --fuente-principal: "Rubik", system-ui, -apple-system, sans-serif;
+
+  --espacio-xs: 0.25rem;
+  --espacio-sm: 0.5rem;
+  --espacio-md: 1rem;
+  --espacio-lg: 1.5rem;
+  --espacio-xl: 2rem;
+
+  --radio-sm: 0.25rem;
+  --radio-md: 0.5rem;
+  --radio-lg: 0.75rem;
+
+  --sombra-sm: 0 1px 3px rgba(38, 43, 64, 0.08);
+  --sombra-md: 0 4px 12px rgba(38, 43, 64, 0.12);
+  --transicion: 0.2s ease-in-out;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--fuente-principal);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-primario-oscuro);
+  margin-bottom: var(--espacio-sm);
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.4rem;
+}
+h3 {
+  font-size: 1.15rem;
+}
+h4 {
+  font-size: 1rem;
+}
+
+p {
+  margin-bottom: var(--espacio-md);
+}
+
+a {
+  color: var(--color-primario);
+  text-decoration: none;
+  transition: color var(--transicion);
+}
+
+a:hover {
+  color: var(--color-primario-oscuro);
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
