@@ -94,7 +94,7 @@ class BusController extends Controller{
       }
 
       $busModel = new Bus();
-      $resultado = $busModel->actualizar($id, $placa, $marca, $modelo, $tipo, $capacidad, $idSede, $estado);
+      $resultado = $busModel->actualizar($id, $placa, $marca, $modelo, $tipo, $idSede, $estado);
 
       if ($resultado == 0) {
         $_SESSION['mensaje'] = "Error al actualizar el bus. Por favor, inténtelo de nuevo.";

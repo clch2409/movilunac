@@ -15,9 +15,11 @@
         <label for="rol" class="form-etiqueta">Filtrar por Rol</label>
         <select id="rol" name="rol" class="form-control">
             <option value="">Todos los roles</option>
-            <option value="admin">Administrador</option>
-            <option value="vendedor">Vendedor</option>
-            <option value="cliente">Cliente</option>
+            <?php foreach($roles as $rol => $nombreRol): ?>
+                <option value="<?= htmlspecialchars($rol) ?>">
+                    <?= htmlspecialchars(ucfirst($nombreRol)) ?>
+                </option>
+            <?php endforeach; ?>
         </select>
     </div>
 
@@ -33,7 +35,7 @@
             <tr>
                 <th>ID</th>
                 <th>Nombre Completo</th>
-                <th>Documento</th>
+                <th>DNI</th>
                 <th>Correo Electrónico</th>
                 <th>Teléfono</th>
                 <th>Rol</th>
@@ -43,60 +45,30 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>1</td>
-                <td><strong>Carlos Mendoza Quispe</strong></td>
-                <td>45891234</td>
-                <td>admin@movilunac.pe</td>
-                <td>987654321</td>
-                <td><span class="badge badge-info">Administrador</span></td>
-                <td>—</td>
-                <td><span class="badge badge-exito">Activo</span></td>
-                <td>
-                    <div class="tabla-acciones">
-                        <a href="index.php?area=admin&c=usuario&a=editar&id=1" class="btn btn-secundario btn-sm">Editar</a>
-                        <form action="index.php?area=admin&c=usuario&a=eliminar&id=1" method="POST">
-                            <button type="submit" class="btn btn-peligro btn-sm">Desactivar</button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>2</td>
-                <td><strong>Lucía Paredes Rojas</strong></td>
-                <td>72345618</td>
-                <td>lparedes@movilunac.pe</td>
-                <td>912345678</td>
-                <td><span class="badge badge-advertencia">Vendedor</span></td>
-                <td>Terminal Plaza Norte</td>
-                <td><span class="badge badge-exito">Activo</span></td>
-                <td>
-                    <div class="tabla-acciones">
-                        <a href="index.php?area=admin&c=usuario&a=editar&id=2" class="btn btn-secundario btn-sm">Editar</a>
-                        <form action="index.php?area=admin&c=usuario&a=eliminar&id=2" method="POST">
-                            <button type="submit" class="btn btn-peligro btn-sm">Desactivar</button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td>3</td>
-                <td><strong>Jorge Huamán Soto</strong></td>
-                <td>41239876</td>
-                <td>jhuaman@correo.com</td>
-                <td>998877665</td>
-                <td><span class="badge badge-neutro">Cliente</span></td>
-                <td>—</td>
-                <td><span class="badge badge-error">Inactivo</span></td>
-                <td>
-                    <div class="tabla-acciones">
-                        <a href="index.php?area=admin&c=usuario&a=editar&id=3" class="btn btn-secundario btn-sm">Editar</a>
-                        <form action="index.php?area=admin&c=usuario&a=eliminar&id=3" method="POST">
-                            <button type="submit" class="btn btn-peligro btn-sm">Eliminar</button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
+            <?php foreach($usuarios as $usuario): ?>
+                <tr>
+                    <td><?= htmlspecialchars($usuario['idUsuario']) ?></td>
+                    <td><strong><?= empty($usuario['nombres']) ? $usuario['nombreUsuario'] : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno']) ?></strong></td>
+                    <td><?= !empty($usuario['dni']) ? htmlspecialchars($usuario['dni']) : '—' ?></td>
+                    <td><?= !empty($usuario['email']) ? htmlspecialchars($usuario['email']) : '—' ?></td>
+                    <td><?= !empty($usuario['telefono']) ? htmlspecialchars($usuario['telefono']) : '—' ?></td>
+                    <td><span class="badge <?= $usuario['nombreRol'] === 'admin' ? 'badge-exito' : ($usuario['nombreRol'] === 'vendedor' ? 'badge-advertencia' : 'badge-neutro') ?>"><?= htmlspecialchars($usuario['nombreRol']) ?></span></td>
+                    <td><?= htmlspecialchars($usuario['sede'] ?? '—') ?></td>
+                    <td><span class="badge <?= $usuario['estado'] === 'activo' ? 'badge-exito' : 'badge-error' ?>"><?= htmlspecialchars($usuario['estado']) ?></span></td>
+                    <td>
+                        <div class="tabla-acciones">
+                            <a href="index.php?area=admin&c=usuario&a=editar&id=<?= $usuario['idUsuario'] ?>" class="btn btn-secundario btn-sm">
+                                <span class="material-symbols-outlined">edit</span>
+                            </a>
+                            <form action="index.php?area=admin&c=usuario&a=eliminar&id=<?= $usuario['idUsuario'] ?>" method="POST">
+                                <button type="submit" class="btn btn-peligro btn-sm">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>

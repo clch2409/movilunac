@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="app-wrapper">
-    <?php if (isset($_SESSION['idUsuario'], $_SESSION['idrol'])): ?>
+    <?php if (isset($_SESSION['idUsuario']) and isset($_SESSION['idrol'])): ?>
         <?php
             $rolActual = match($_SESSION['idrol']) {
                 ROL_ADMIN_ID => 'admin',

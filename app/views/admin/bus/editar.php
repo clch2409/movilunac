@@ -74,7 +74,7 @@
                         min="10"
                         max="60"
                         placeholder="No puede actualizar la capacidad"
-                        value="<?= "No puede actualizar la capacidad" ?>"
+                        value="<?= htmlspecialchars($bus['capacidad']) ?>"
                         required
                         readonly
                     >

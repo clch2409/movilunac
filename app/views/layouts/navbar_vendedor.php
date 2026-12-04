@@ -1,6 +1,6 @@
 <header class="navbar">
     <div class="contenedor navbar-contenido">
-        <a href="<?= BASE_URL ?>index.php?area=vendedor&c=inicio&a=index" class="navbar-marca">
+        <a href="<?= BASE_URL ?>/index.php?area=vendedor&c=inicio&a=index" class="navbar-marca">
             MovilUnac <span class="navbar-rol">Vendedor</span>
         </a>
         <nav class="navbar-menu">

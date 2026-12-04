@@ -12,13 +12,9 @@ class Bus extends Model{
   ];
 
   public function listarBuses(){
-    $query = $this->bd->query("SELECT * FROM bus");
+    $query = $this->bd->query("SELECT bus.*, sede.nombre AS nombreSede FROM bus INNER JOIN sede ON bus.idSede = sede.idSede");
     $buses = $query->fetchAll(PDO::FETCH_ASSOC);
-    foreach ($buses as &$bus) {
-      $sede = new Sede();
-      $sedeEncontrada = $sede->encontrarSedePorId($bus['idSede']);
-      $bus['nombreSede'] = $sedeEncontrada['nombre'];
-    }
+    
     return $buses;
   }
 
@@ -76,15 +72,14 @@ class Bus extends Model{
     }
   }
 
-  public function actualizar($id, $placa, $marca, $modelo, $tipo, $capacidad, $idSede, $estado){
-    $prepare = $this->bd->prepare("UPDATE bus SET placa = :placa, marca = :marca, modelo = :modelo, tipo = :tipo, capacidad = :capacidad, idSede = :idSede, estado = :estado WHERE idBus = :id");
+  public function actualizar($id, $placa, $marca, $modelo, $tipo, $idSede, $estado){
+    $prepare = $this->bd->prepare("UPDATE bus SET placa = :placa, marca = :marca, modelo = :modelo, tipo = :tipo, idSede = :idSede, estado = :estado WHERE idBus = :id");
     $prepare->execute([
       ":id" => $id,
       ":placa" => $placa,
       ":marca" => $marca,
       ":modelo" => $modelo,
       ":tipo" => $tipo,
-      ":capacidad" => $capacidad,
       ":idSede" => $idSede,
       ":estado" => $estado
     ]);

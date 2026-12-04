@@ -1,7 +1,6 @@
 <div class="encabezado-pagina">
     <div>
         <h1>Registrar Nuevo Usuario</h1>
-        <p style="color: var(--color-texto-suave); margin-bottom: 0;">Complete los datos personales y credenciales de acceso</p>
     </div>
     <a href="index.php?area=admin&c=usuario&a=index" class="btn btn-borde">&larr; Volver al listado</a>
 </div>
@@ -12,7 +11,7 @@
     </div>
     <form action="index.php?area=admin&c=usuario&a=guardar" method="POST">
         <div class="tarjeta-cuerpo">
-            <div class="grilla-3">
+            <div class="grilla-4">
                 <div class="form-grupo">
                     <label for="nombre" class="form-etiqueta">Nombres *</label>
                     <input
@@ -27,13 +26,26 @@
                 </div>
 
                 <div class="form-grupo">
-                    <label for="apellido" class="form-etiqueta">Apellidos *</label>
+                    <label for="apPaterno" class="form-etiqueta">Apellido Paterno *</label>
                     <input
                         type="text"
-                        id="apellido"
-                        name="apellido"
+                        id="apPaterno"
+                        name="apPaterno"
                         class="form-control"
-                        placeholder="Ej. Paredes Rojas"
+                        placeholder="Ej. Paredes"
+                        maxlength="80"
+                        required
+                    >
+                </div>
+
+                <div class="form-grupo">
+                    <label for="apMaterno" class="form-etiqueta">Apellido Materno *</label>
+                    <input
+                        type="text"
+                        id="apMaterno"
+                        name="apMaterno"
+                        class="form-control"
+                        placeholder="Ej. Rojas"
                         maxlength="80"
                         required
                     >
@@ -96,9 +108,11 @@
                 <div class="form-grupo">
                     <label for="rol" class="form-etiqueta">Rol *</label>
                     <select id="rol" name="rol" class="form-control" required>
-                        <option value="cliente" selected>Cliente</option>
-                        <option value="vendedor">Vendedor</option>
-                        <option value="admin">Administrador</option>
+                        <?php foreach($roles as $rol => $nombreRol): ?>
+                            <option value="<?= htmlspecialchars($rol) ?>">
+                                <?= htmlspecialchars(ucfirst($nombreRol)) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
@@ -106,9 +120,11 @@
                     <label for="sede_id" class="form-etiqueta">Sede Asignada</label>
                     <select id="sede_id" name="sede_id" class="form-control">
                         <option value="">Ninguna (Solo aplica a vendedores)</option>
-                        <option value="1">Terminal Plaza Norte (Lima)</option>
-                        <option value="2">Terrapuerto Trujillo (Trujillo)</option>
-                        <option value="3">Terminal Terrestre Arequipa (Arequipa)</option>
+                        <?php foreach($sedes as $sede): ?>
+                            <option value="<?= htmlspecialchars($sede['id']) ?>">
+                                <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ubicacion']) ?>)
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                     <span class="form-ayuda">Obligatorio si el rol seleccionado es Vendedor</span>
                 </div>

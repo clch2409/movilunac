@@ -49,7 +49,7 @@ if (!file_exists($archivo)) {
     die('Página no encontrada');
 }
 
-require_once $archivo;
+require $archivo;
 $controlador = new $nombre();
 
 if (!method_exists($controlador, $a)) {
