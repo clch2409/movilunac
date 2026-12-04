@@ -78,21 +78,19 @@
                 </div>
 
                 <div class="form-grupo">
-                    <label for="sede_id" class="form-etiqueta">Sede Base *</label>
-                    <select id="sede_id" name="sede_id" class="form-control" required>
-                        <option value="">Seleccione una sede...</option>
-                        <option value="1">Terminal Plaza Norte (Lima)</option>
-                        <option value="2">Terrapuerto Trujillo (Trujillo)</option>
-                        <option value="3">Terminal Terrestre Arequipa (Arequipa)</option>
+                    <label for="idSede" class="form-etiqueta">Sede Base *</label>
+                    <select id="sede_id" name="idSede" class="form-control" required>
+                        <option value="" selected>Seleccione una sede...</option>
+                        <?php foreach ($sedes as $sede): ?>
+                            <option value="<?= $sede['idSede'] ?>"><?= $sede['nombre'] ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
                 <div class="form-grupo">
-                    <label for="estado" class="form-etiqueta">Estado *</label>
-                    <select id="estado" name="estado" class="form-control" required>
-                        <option value="disponible" selected>Disponible</option>
-                        <option value="en_viaje">En viaje</option>
-                        <option value="mantenimiento">Mantenimiento</option>
+                    <label for="estado" class="form-etiqueta">Estado</label>
+                    <select id="estado" name="estado" class="form-control" required readonly>
+                        <option value="<?= Bus::ESTADOS_BUS['disponible'] ?>" selected>Disponible</option>
                     </select>
                 </div>
             </div>

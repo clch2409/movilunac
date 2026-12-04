@@ -1,13 +1,14 @@
 <?php
 
 require_once __DIR__ . '/../core/Model.php';
-require_once __DIR__ . './Sede.php';
+require_once __DIR__ . '/Sede.php';
 class Bus extends Model{
 
   const ESTADOS_BUS = [
     "disponible" => "disponible",
     "mantenimiento" => "mantenimiento",
     "de_viaje" => "de_viaje",
+    "inactivo" => "inactivo"
   ];
 
   public function listarBuses(){
@@ -27,18 +28,34 @@ class Bus extends Model{
       ":id" => $id
     ]);
     $busEncontrado = $prepare->fetch(PDO::FETCH_ASSOC);
+    $sede = new Sede();
+    $sedeEncontrada = $sede->encontrarSedePorId($busEncontrado['idSede']);
+    $busEncontrado['nombreSede'] = $sedeEncontrada['nombre'];
 
     return $busEncontrado;
   }
 
-  public function crearBus($placa, $marca, $modelo, $capacidad, $idSede){
+  public function crearBus($placa, $marca, $modelo, $tipo, $capacidad, $idSede){
     $this->bd->beginTransaction();
     try {
-      $prepare = $this->bd->prepare("INSERT INTO bus(placa, marca, modelo, capacidad, idSede, estado) VALUES (:placa, :marca, :modelo, :capacidad, :idSede, :estado)");
+      $prepare = $this->bd->prepare("SELECT COUNT(*) FROM bus WHERE placa = :placa");
+      $prepare->execute([
+        ":placa" => $placa
+      ]);
+      $count = $prepare->fetchColumn();
+      if ($count > 0) {
+        return -1;
+      }
+
+      if ($capacidad < 10 || $capacidad > 60) {
+        return -2;
+      }
+      $prepare = $this->bd->prepare("INSERT INTO bus(placa, marca, modelo, tipo, capacidad, idSede, estado) VALUES (:placa, :marca, :modelo, :tipo, :capacidad, :idSede, :estado)");
       $prepare->execute([
         ":placa" => $placa,
         ":marca" => $marca,
         ":modelo" => $modelo,
+        ":tipo" => $tipo,
         ":capacidad" => $capacidad,
         ":idSede" => $idSede,
         ":estado" => self::ESTADOS_BUS['disponible']
@@ -59,13 +76,14 @@ class Bus extends Model{
     }
   }
 
-  public function actualizar($id, $placa, $marca, $modelo, $capacidad, $idSede, $estado){
-    $prepare = $this->bd->prepare("UPDATE bus SET placa = :placa, marca = :marca, modelo = :modelo, capacidad = :capacidad, idSede = :idSede, estado = :estado WHERE idBus = :id");
+  public function actualizar($id, $placa, $marca, $modelo, $tipo, $capacidad, $idSede, $estado){
+    $prepare = $this->bd->prepare("UPDATE bus SET placa = :placa, marca = :marca, modelo = :modelo, tipo = :tipo, capacidad = :capacidad, idSede = :idSede, estado = :estado WHERE idBus = :id");
     $prepare->execute([
       ":id" => $id,
       ":placa" => $placa,
       ":marca" => $marca,
       ":modelo" => $modelo,
+      ":tipo" => $tipo,
       ":capacidad" => $capacidad,
       ":idSede" => $idSede,
       ":estado" => $estado
@@ -76,11 +94,20 @@ class Bus extends Model{
   public function cambiarEstado($id, $tipoEstado){
     $prepare = $this->bd->prepare("UPDATE bus SET estado = :estado WHERE idBus = :id");
     if (!array_key_exists($tipoEstado, self::ESTADOS_BUS)) {
-      return 0; // Estado inválido, no se realiza la actualización
+      return 0;
     }
     $prepare->execute([
       ":id" => $id,
       ":estado" => $tipoEstado
+    ]);
+    return $prepare->rowCount();
+  }
+
+  public function eliminar($id){
+    $prepare = $this->bd->prepare("UPDATE bus SET estado = :estado WHERE idBus = :id");
+    $prepare->execute([
+      ":id" => $id,
+      ":estado" => self::ESTADOS_BUS['inactivo']
     ]);
     return $prepare->rowCount();
   }

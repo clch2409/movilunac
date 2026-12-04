@@ -1,10 +1,10 @@
 <div class="encabezado-pagina">
     <div>
-        <h1>Detalle de Bus: A1B-234</h1>
+        <h1>Detalle de Bus: <?=$bus['placa']?></h1>
         <p style="color: var(--color-texto-suave); margin-bottom: 0;">Especificaciones técnicas y distribución de asientos generados</p>
     </div>
     <div style="display: flex; gap: var(--espacio-sm); flex-wrap: wrap;">
-        <a href="index.php?area=admin&c=bus&a=editar&id=1" class="btn btn-secundario">Editar Bus</a>
+        <a href="index.php?area=admin&c=bus&a=editar&id=<?=$bus['idBus']?>" class="btn btn-secundario">Editar Bus</a>
         <a href="index.php?area=admin&c=bus&a=index" class="btn btn-borde">&larr; Volver al listado</a>
     </div>
 </div>
@@ -19,31 +19,31 @@
             <ul class="lista-detalle">
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">ID Bus</span>
-                    <span class="lista-detalle-valor">#1</span>
+                    <span class="lista-detalle-valor">#<?=$bus['idBus']?></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Placa</span>
-                    <span class="lista-detalle-valor">A1B-234</span>
+                    <span class="lista-detalle-valor"><?=$bus['placa']?></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Marca</span>
-                    <span class="lista-detalle-valor">Volvo</span>
+                    <span class="lista-detalle-valor"><?=$bus['marca']?></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Modelo</span>
-                    <span class="lista-detalle-valor">9800</span>
+                    <span class="lista-detalle-valor"><?= $bus['modelo'] ?></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Tipo</span>
-                    <span class="lista-detalle-valor"><span class="badge badge-info">Ejecutivo</span></span>
+                    <span class="lista-detalle-valor"><span class="badge badge-info"><?= $bus['tipo'] ?></span></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Capacidad Total</span>
-                    <span class="lista-detalle-valor">40 asientos</span>
+                    <span class="lista-detalle-valor"><?= $bus['capacidad'] ?> asientos</span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Sede Base</span>
-                    <span class="lista-detalle-valor">Terminal Plaza Norte</span>
+                    <span class="lista-detalle-valor"><?= $bus['nombreSede'] ?></span>
                 </li>
             </ul>
         </div>
@@ -51,7 +51,7 @@
 
     <div class="tarjeta">
         <div class="tarjeta-cabecera">
-            <h3>Mapa de Asientos (40)</h3>
+            <h3>Mapa de Asientos (<?=$bus['capacidad']?>)</h3>
             <div class="bus-leyenda">
                 <span class="bus-leyenda-item"><span class="bus-leyenda-color"></span> Asiento registrado</span>
             </div>
@@ -64,35 +64,16 @@
                 </div>
 
                 <div class="bus-grilla-asientos">
-                    <div class="asiento-item">01</div>
-                    <div class="asiento-item">02</div>
-                    <div class="bus-pasillo"></div>
-                    <div class="asiento-item">03</div>
-                    <div class="asiento-item">04</div>
-
-                    <div class="asiento-item">05</div>
-                    <div class="asiento-item">06</div>
-                    <div class="bus-pasillo"></div>
-                    <div class="asiento-item">07</div>
-                    <div class="asiento-item">08</div>
-
-                    <div class="asiento-item">09</div>
-                    <div class="asiento-item">10</div>
-                    <div class="bus-pasillo"></div>
-                    <div class="asiento-item">11</div>
-                    <div class="asiento-item">12</div>
-
-                    <div class="asiento-item">13</div>
-                    <div class="asiento-item">14</div>
-                    <div class="bus-pasillo"></div>
-                    <div class="asiento-item">15</div>
-                    <div class="asiento-item">16</div>
-
-                    <div class="asiento-item">17</div>
-                    <div class="asiento-item">18</div>
-                    <div class="bus-pasillo"></div>
-                    <div class="asiento-item">19</div>
-                    <div class="asiento-item">20</div>
+                    <?php foreach ($asientos as $indice => $asiento): ?>
+                        <?php if ($indice < 10): ?>
+                            <div class="asiento-item">0<?= $indice + 1 ?></div>
+                        <?php else: ?>
+                            <div class="asiento-item"><?= $indice + 1 ?></div>
+                        <?php endif; ?>
+                        <?php if (($indice + 1) % 4 === 2): ?>
+                            <div class="bus-pasillo"></div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>
