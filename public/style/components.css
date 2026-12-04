@@ -336,3 +336,129 @@
   font-weight: 600;
   text-align: right;
 }
+
+.sede-titulo-bloque {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-sm);
+  flex-wrap: wrap;
+}
+
+.subtitulo-bloque {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+  margin-bottom: var(--espacio-sm);
+  padding-bottom: var(--espacio-xs);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.estado-vacio {
+  padding: var(--espacio-lg);
+  text-align: center;
+  color: var(--color-texto-suave);
+  background-color: #f7f9fc;
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+  font-size: 0.9rem;
+}
+
+.bus-leyenda {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-md);
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+}
+
+.bus-leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bus-leyenda-color {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radio-sm);
+  background-color: #e6f0fa;
+  border: 1px solid var(--color-primario);
+}
+
+.bus-croquis {
+  max-width: 340px;
+  margin: 0 auto;
+  border: 2px solid var(--color-borde);
+  border-top-width: 6px;
+  border-top-color: var(--color-fondo-oscuro);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-md);
+  background-color: #fafbfd;
+}
+
+.bus-cabina {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+  padding-bottom: var(--espacio-sm);
+  margin-bottom: var(--espacio-md);
+  border-bottom: 1px dashed var(--color-borde);
+}
+
+.bus-grilla-asientos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr) 28px repeat(2, 1fr);
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.bus-pasillo {
+  height: 100%;
+}
+
+.asiento-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background-color: #e6f0fa;
+  color: var(--color-primario-oscuro);
+  border: 1px solid var(--color-primario);
+  border-radius: var(--radio-sm);
+  user-select: none;
+}
+
+.asiento-libre {
+  background-color: var(--color-exito-fondo);
+  color: var(--color-exito);
+  border-color: var(--color-exito);
+  cursor: pointer;
+  transition:
+    background-color var(--transicion),
+    color var(--transicion);
+}
+
+.asiento-libre:hover {
+  background-color: var(--color-exito);
+  color: var(--color-blanco);
+}
+
+.asiento-ocupado {
+  background-color: var(--color-error-fondo);
+  color: var(--color-error);
+  border-color: rgba(200, 35, 51, 0.35);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.asiento-seleccionado {
+  background-color: var(--color-primario);
+  color: var(--color-blanco);
+  border-color: var(--color-primario-oscuro);
+}

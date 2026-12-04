@@ -125,4 +125,19 @@ public function __construct()
     }
   }
 
+  public function detalle($id){
+    $model = new Sede();
+    $sedeEncontrada = $model->encontrarSedePorId($id);
+
+    if (empty($sedeEncontrada)){
+      $_SESSION['mensaje'] = "No se encontró la sede";
+      $_SESSION['tipo_mensaje'] = "error";
+      $this->redirigir("area=admin&c=sede&a=index");
+    }
+    else{
+      $busesAsignados = $model->obtenerBusesPorSede($id);
+      $this->vista("admin/sede/detalle", ["sedeEncontrada" => $sedeEncontrada, "busesAsignados" => $busesAsignados]);
+    }
+  }
+
 }

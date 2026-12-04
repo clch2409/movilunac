@@ -57,4 +57,21 @@ class Sede extends Model{
     return $prepare->rowCount();
   }
 
+  public function reactivar($id){
+    $prepare = $this->bd->prepare("UPDATE sede SET estado = 'activa' WHERE idSede = :id");
+    $prepare->execute([
+      ":id" => $id
+    ]);
+    return $prepare->rowCount();
+  }
+
+  public function obtenerBusesPorSede($idSede){
+    $prepare = $this->bd->prepare("SELECT * FROM bus WHERE idSede = :idSede");
+    $prepare->execute([
+      ":idSede" => $idSede
+    ]);
+    $buses = $prepare->fetchAll(PDO::FETCH_ASSOC);
+    return $buses;
+  }
+
 }

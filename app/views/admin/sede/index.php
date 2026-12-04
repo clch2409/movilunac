@@ -42,6 +42,11 @@
                                         <span class="material-symbols-outlined">delete</span>
                                     </button>
                                 </form>
+                                <form action="index.php?area=admin&c=sede&a=detalle&id=<?= $sede['idSede'] ?>" method="POST">
+                                    <button type="submit" class="btn btn-secundario btn-sm">
+                                        <span class="material-symbols-outlined">directions_bus</span>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
