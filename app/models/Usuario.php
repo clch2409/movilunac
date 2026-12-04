@@ -3,6 +3,12 @@
 
 class Usuario extends Model{
 
+  public function listarUsuarios(){
+    $query = $this->bd->query("SELECT * FROM usuario");
+    $usuarios = $query->fetchAll(PDO::FETCH_ASSOC);
+    return $usuarios;
+  }
+
   public function validarLogin($usuario, $contrasena): array | bool{
     $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :usuario");
     $prepare->execute([
