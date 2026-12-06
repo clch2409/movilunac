@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/../../Controller.php';
+require_once __DIR__ . '/../../core/Controller.php';
 
 class ViajeController extends Controller {
 

@@ -42,7 +42,7 @@ class AuthController extends Controller{
 
     if ($validado){
       $_SESSION['idrol'] = $validado['idrol'];
-      $_SESSION['nombreUsuario'] = $validado['nombreUsuario'];
+      $_SESSION['nombre'] = $validado['nombreUsuario'];
       $_SESSION['idUsuario'] = $validado['idUsuario'];
       if ($validado['idrol'] == ROL_ADMIN_ID){
         $this->redirigir("area=admin&c=bus&a=index");
@@ -54,6 +54,11 @@ class AuthController extends Controller{
         $this->redirigir("area=cliente&c=viaje&a=index");
       }
       unset($_SESSION['mensaje']);
+    }
+    else if ($validado === -3){
+      $mensaje = "El usuario se encuentra inactivo. Por favor, contacte con el administrador.";
+      $_SESSION['mensaje_error'] = $mensaje;
+      $this->redirigir("c=auth&a=login");
     }
     else{
       $mensaje = "Ingrese correctamente sus datos";

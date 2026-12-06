@@ -14,7 +14,7 @@
     <div class="form-grupo">
         <label for="rol" class="form-etiqueta">Filtrar por Rol</label>
         <select id="rol" name="rol" class="form-control">
-            <option value="">Todos los roles</option>
+            <option value="all">Todos los roles</option>
             <?php foreach($roles as $rol => $nombreRol): ?>
                 <option value="<?= htmlspecialchars($rol) ?>">
                     <?= htmlspecialchars(ucfirst($nombreRol)) ?>

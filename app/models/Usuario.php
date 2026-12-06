@@ -9,9 +9,9 @@ class Usuario extends Model{
     "cliente" => "cliente"
   ];
 
-  public function listarUsuarios(){
+  public function listarUsuarios($rol = null){
     //COALESCE -> Devuelve el primer valor no nulo de la lista de argumentos. Si todos los valores son nulos, devuelve NULL.
-    $query = $this->bd->query("SELECT u.idUsuario, u.nombreUsuario, u.estado,
+    $sql = "SELECT u.idUsuario, u.nombreUsuario, u.estado,
        r.nombreRol,
        COALESCE(c.nombres,    v.nombres)    AS nombres,
        COALESCE(c.apPaterno,  v.apPaterno)  AS apPaterno,
@@ -24,8 +24,17 @@ FROM usuario u
 JOIN rol r            ON r.idRol = u.idrol
 LEFT JOIN cliente c   ON c.idUsuario = u.idUsuario
 LEFT JOIN vendedor v  ON v.idUsuario = u.idUsuario
-LEFT JOIN sede s      ON s.idSede = v.idSede
-ORDER BY u.idUsuario;");
+LEFT JOIN sede s      ON s.idSede = v.idSede";
+    if ($rol !== null && $rol !== 'all') {
+      $sql .= " WHERE r.nombreRol = :rol";
+    }
+    $sql .= " ORDER BY u.idUsuario;";
+    if ($rol !== null && $rol !== 'all') {
+      $query = $this->bd->prepare($sql);
+      $query->execute([':rol' => $rol]);
+    } else {
+      $query = $this->bd->query($sql);
+    }
     $usuarios = $query->fetchAll(PDO::FETCH_ASSOC);
     return $usuarios;
   }
@@ -38,38 +47,103 @@ ORDER BY u.idUsuario;");
 
     $usuarioEncontrado = $prepare->fetch(PDO::FETCH_ASSOC);
     if (empty($usuarioEncontrado)){
-      return false;
+      return -1;
     }
     else if (isset($usuarioEncontrado) and !password_verify($contrasena, $usuarioEncontrado['contrasena'])){
-      return false;
+      return -2;
+    }
+    else if ($usuarioEncontrado['estado'] === 'inactivo'){
+      return -3;
     }
 
     return $usuarioEncontrado;
   }
 
-  public function registrar($usuario, $contrasena, $email){
-    $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :usuario");
-    $prepare -> execute([
-      "usuario" => $usuario
+  public function registrar($contrasena, $estado, $rol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $idSede = null){
+    $nombreUsuario = $this->generarNombreUsuario($nombres, $apPaterno);
+    $idRol = match($rol){
+      "admin" => ROL_ADMIN_ID,
+      "vendedor" => ROL_VENDEDOR_ID,
+      "cliente" => ROL_CLIENTE_ID,
+      default => throw new Exception("Rol inválido")
+    };
+    $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :nombreUsuario");
+    $prepare->execute([
+      "nombreUsuario" => $nombreUsuario
     ]);
     if ($prepare->rowCount() > 0){
-      return false;
+      return -1;
     }
-    $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE email = :email");
-    $prepare -> execute([
+
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE dni = :dni");
+    $prepare->execute([
+      "dni" => $dni
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -2;
+    }
+
+    $prepare = $this->bd->prepare("SELECT * FROM vendedor WHERE dni = :dni");
+    $prepare->execute([
+      "dni" => $dni
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -3;
+    }
+
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE email = :email");
+    $prepare->execute([
       "email" => $email
     ]);
     if ($prepare->rowCount() > 0){
-      return false;
+      return -4;
+    }
+
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+      return -6; // Correo electrónico inválido
+    }
+
+    if (!preg_match(REGEX_CONTRASENA, $contrasena)) {
+      return -7; // Contraseña no cumple con los requisitos
     }
 
     $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
-    $prepare = $this->bd->prepare("INSERT INTO usuario(nombreUsuario, contrasena, idRol) VALUES (:user, :pass, :rol)");
-    $prepare -> execute([
-      "user" => $usuario,
-      "pass" => $password_hash,
-      "rol" => ROL_CLIENTE_ID,
-    ]);
+
+    $this->bd->beginTransaction();
+    try {
+        $prepare = $this->bd->prepare("INSERT INTO usuario (nombreUsuario, contrasena, estado, idRol) VALUES (:nombreUsuario, :contrasena, :estado, :idRol)");
+        $prepare->execute([
+          "nombreUsuario" => $nombreUsuario,
+          "contrasena" => $password_hash,
+          "estado" => $estado,
+          "idRol" => $idRol
+        ]);
+        $idUsuario = $this->bd->lastInsertId();   // justo después del insert, antes de otro
+
+        if ($idRol == ROL_CLIENTE_ID){
+          $prepare = $this->bd->prepare("INSERT INTO cliente (nombres, apPaterno, apMaterno, dni, telefono, fechaRegistro, email, idUsuario) VALUES (:nombres, :apPaterno, :apMaterno, :dni, :telefono, CURDATE(), :email, :idUsuario)");
+          $prepare->execute([
+            "nombres" => $nombres, "apPaterno" => $apPaterno, "apMaterno" => $apMaterno,
+            "dni" => $dni, "telefono" => $telefono, "email" => $email, "idUsuario" => $idUsuario
+          ]);
+        }
+        else if ($idRol == ROL_VENDEDOR_ID){
+          $prepare = $this->bd->prepare("INSERT INTO vendedor (nombres, apPaterno, apMaterno, dni, telefono, fechaContratacion, email, idSede, idUsuario) VALUES (:nombres, :apPaterno, :apMaterno, :dni, :telefono, CURDATE(), :email, :idSede, :idUsuario)");
+          $prepare->execute([
+            "nombres" => $nombres, "apPaterno" => $apPaterno, "apMaterno" => $apMaterno,
+            "dni" => $dni, "telefono" => $telefono, "email" => $email,
+            "idSede" => $idSede, "idUsuario" => $idUsuario
+          ]);
+        }
+        $this->bd->commit();
+        return true;
+    }
+    catch (PDOException $e) {
+      if ($this->bd->inTransaction()) {
+        $this->bd->rollBack();
+      }
+      return ($e->errorInfo[1] ?? 0) == 1062 ? -5 : 0;   // 1062 = valor duplicado (UNIQUE)
+    }
   }
 
   public function obtenerUsuarioPorId($id){
@@ -94,54 +168,151 @@ WHERE u.idUsuario = :id");
     return $prepare->fetch(PDO::FETCH_ASSOC);
   }
 
-  public function actualizarUsuario($id, $nombreUsuario, $contrasena, $estado, $idRol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $idSede = null){
-    if (!empty($contrasena)){
-      $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
-      $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, contrasena = :contrasena, estado = :estado WHERE idUsuario = :id");
-      $prepare -> execute([
-        "id" => $id,
-        "nombreUsuario" => $nombreUsuario,
-        "contrasena" => $password_hash,
-        "estado" => $estado
-      ]);
-    }
-    else{
-      $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, estado = :estado WHERE idUsuario = :id");
-      $prepare -> execute([
-        "id" => $id,
-        "nombreUsuario" => $nombreUsuario,
-        "estado" => $estado
-      ]);
+  public function actualizar($id, $contrasena, $estado, $rol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $idSede = null){
+    $nombreUsuario = $this->generarNombreUsuario($nombres, $apPaterno);
+    $idRol = match($rol){
+      "admin" => ROL_ADMIN_ID,
+      "vendedor" => ROL_VENDEDOR_ID,
+      "cliente" => ROL_CLIENTE_ID,
+      default => throw new Exception("Rol inválido")
+    };
+
+    $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :nombreUsuario");
+    $prepare->execute([
+      "nombreUsuario" => $nombreUsuario
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -1;
     }
 
-    if ($idRol == ROL_CLIENTE_ID){
-      $prepare = $this->bd->prepare("UPDATE cliente SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono WHERE idUsuario = :id");
-      $prepare -> execute([
-        "id" => $id,
-        "nombres" => $nombres,
-        "apPaterno" => $apPaterno,
-        "apMaterno" => $apMaterno,
-        "dni" => $dni,
-        "telefono" => $telefono
-      ]);
-    }
-    else if ($idRol == ROL_VENDEDOR_ID){
-      $prepare = $this->bd->prepare("UPDATE vendedor SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono, idSede = :idSede WHERE idUsuario = :id");
-      $prepare -> execute([
-        "id" => $id,
-        "nombres" => $nombres,
-        "apPaterno" => $apPaterno,
-        "apMaterno" => $apMaterno,
-        "dni" => $dni,
-        "telefono" => $telefono,
-        "idSede" => $idSede
-      ]);
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE dni = :dni");
+    $prepare->execute([
+      "dni" => $dni
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -2;
     }
 
+    $prepare = $this->bd->prepare("SELECT * FROM vendedor WHERE dni = :dni");
+    $prepare->execute([
+      "dni" => $dni
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -3;
+    }
+
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE email = :email");
+    $prepare->execute([
+      "email" => $email
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -4;
+    }
+
+    $this->bd->beginTransaction();
+    try{
+      if (!empty($contrasena)){
+        $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
+        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, contrasena = :contrasena, estado = :estado WHERE idUsuario = :id");
+        $prepare -> execute([
+          "id" => $id,
+          "nombreUsuario" => $nombreUsuario,
+          "contrasena" => $password_hash,
+          "estado" => $estado
+        ]);
+      }
+      else{
+        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, estado = :estado WHERE idUsuario = :id");
+        $prepare -> execute([
+          "id" => $id,
+          "nombreUsuario" => $nombreUsuario,
+          "estado" => $estado
+        ]);
+      }
+
+      if ($idRol == ROL_CLIENTE_ID){
+        $prepare = $this->bd->prepare("UPDATE cliente SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono WHERE idUsuario = :id");
+        $prepare -> execute([
+          "id" => $id,
+          "nombres" => $nombres,
+          "apPaterno" => $apPaterno,
+          "apMaterno" => $apMaterno,
+          "dni" => $dni,
+          "telefono" => $telefono,
+          "email" => $email
+        ]);
+      }
+      else if ($idRol == ROL_VENDEDOR_ID){
+        $prepare = $this->bd->prepare("UPDATE vendedor SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono, idSede = :idSede WHERE idUsuario = :id");
+        $prepare -> execute([
+          "id" => $id,
+          "nombres" => $nombres,
+          "apPaterno" => $apPaterno,
+          "apMaterno" => $apMaterno,
+          "dni" => $dni,
+          "telefono" => $telefono,
+          "email" => $email,
+          "idSede" => $idSede
+        ]);
+      }
+    }
+    catch(PDOException $e) {
+      if ($this->bd->inTransaction()) {
+        $this->bd->rollBack();
+      }
+      return ($e->errorInfo[1] ?? 0) == 1062 ? -5 : 0;   // 1062 = valor duplicado (UNIQUE)
+    }
+    $this->bd->commit();
+    return $prepare->rowCount();
+  }
+
+  public function buscarUsuarioPorDni($dni, $tipoUsuario){
+    $tabla = match($tipoUsuario){
+      "cliente" => "cliente",
+      "vendedor" => "vendedor",
+      default => throw new Exception("Tipo de usuario inválido")
+    };
+    $prepare = $this->bd->prepare("SELECT * FROM $tabla WHERE dni = :dni INNER JOIN usuario u ON u.idUsuario = $tabla.idUsuario");
+    $prepare->execute([
+      "dni" => $dni
+    ]);
+    return $prepare->fetch(PDO::FETCH_ASSOC);
+  }
+
+  public function eliminar($id){
+    $this->bd->beginTransaction();
+    try{
+      $prepare = $this->bd->prepare("SELECT estado, idrol FROM usuario WHERE idUsuario = :id");
+      $prepare -> execute([
+        "id" => $id
+      ]);
+      $usuario = $prepare->fetch(PDO::FETCH_ASSOC);
+      $estadoUsuario = $usuario['estado'];
+      $idRol = $usuario['idrol'];
+      if ($estadoUsuario === 'inactivo'){
+        return -1; // Usuario ya inactivo
+      }
+      else if ($idRol ==$_SESSION['idrol']){
+        return -2; // No se puede eliminar el usuario que está actualmente logueado
+      }
+      $prepare = $this->bd->prepare("UPDATE usuario SET estado = 'inactivo' WHERE idUsuario = :id");
+      $prepare -> execute([
+        "id" => $id
+      ]);
+    }
+    catch(PDOException $e) {
+      if ($this->bd->inTransaction()) {
+        $this->bd->rollBack();
+      }
+      return 0;
+    }
+    $this->bd->commit();
     return $prepare->rowCount();
   }
 
   public function generarNombreUsuario($nombre, $apPaterno){
+    $nombre = lcfirst($nombre);
+    $apPaterno = lcfirst($apPaterno);
     return "$nombre.$apPaterno@movilunac.pe";
   }
 

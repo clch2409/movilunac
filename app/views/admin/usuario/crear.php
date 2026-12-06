@@ -13,11 +13,11 @@
         <div class="tarjeta-cuerpo">
             <div class="grilla-4">
                 <div class="form-grupo">
-                    <label for="nombre" class="form-etiqueta">Nombres *</label>
+                    <label for="nombres" class="form-etiqueta">Nombres *</label>
                     <input
                         type="text"
-                        id="nombre"
-                        name="nombre"
+                        id="nombres"
+                        name="nombres"
                         class="form-control"
                         placeholder="Ej. Lucía"
                         maxlength="80"
@@ -52,14 +52,14 @@
                 </div>
 
                 <div class="form-grupo">
-                    <label for="documento" class="form-etiqueta">Documento (DNI / CE) *</label>
+                    <label for="dni" class="form-etiqueta">DNI *</label>
                     <input
                         type="text"
-                        id="documento"
-                        name="documento"
+                        id="dni"
+                        name="dni"
                         class="form-control"
                         placeholder="Ej. 72345618"
-                        maxlength="20"
+                        maxlength="8"
                         required
                     >
                 </div>
@@ -107,7 +107,7 @@
             <div class="grilla-3">
                 <div class="form-grupo">
                     <label for="rol" class="form-etiqueta">Rol *</label>
-                    <select id="rol" name="rol" class="form-control" required>
+                    <select id="rol-select" name="rol" class="form-control" required>
                         <?php foreach($roles as $rol => $nombreRol): ?>
                             <option value="<?= htmlspecialchars($rol) ?>">
                                 <?= htmlspecialchars(ucfirst($nombreRol)) ?>
@@ -116,13 +116,13 @@
                     </select>
                 </div>
 
-                <div class="form-grupo">
-                    <label for="sede_id" class="form-etiqueta">Sede Asignada</label>
-                    <select id="sede_id" name="sede_id" class="form-control">
+                <div class="form-grupo" id="form-group-sede">
+                    <label for="idSede" class="form-etiqueta">Sede Asignada</label>
+                    <select id="sede" name="idSede" class="form-control">
                         <option value="">Ninguna (Solo aplica a vendedores)</option>
                         <?php foreach($sedes as $sede): ?>
-                            <option value="<?= htmlspecialchars($sede['id']) ?>">
-                                <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ubicacion']) ?>)
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>">
+                                <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['direccion']) ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>

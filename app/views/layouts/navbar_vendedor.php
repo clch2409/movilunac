@@ -1,7 +1,7 @@
 <header class="navbar">
     <div class="contenedor navbar-contenido">
         <a href="<?= BASE_URL ?>/index.php?area=vendedor&c=inicio&a=index" class="navbar-marca">
-            MovilUnac <span class="navbar-rol">Vendedor</span>
+            <img class="navbar-logo-texto" src="<?= BASE_URL ?>/img/logo_texto.png" alt="Logo en Texto"> <span class="navbar-rol">Vendedor</span>
         </a>
         <nav class="navbar-menu">
             <a href="<?= BASE_URL ?>/index.php?area=vendedor&c=inicio&a=index" class="navbar-enlace">Inicio</a>

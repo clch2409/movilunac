@@ -29,11 +29,17 @@ if (isset($_GET['id'])) {
     $id = null;
 }
 
+if (isset($_GET['rol'])) {
+    $rol = $_GET['rol'];
+} else {
+    $rol = null;
+}
+
 if ($area != '' && $area != 'admin' && $area != 'vendedor' && $area != 'cliente') {
     die('Área no válida');
 }
 
-if (!ctype_alpha($c) || !ctype_alpha($a)) {
+if (!ctype_alpha($c) || !ctype_alpha($a) || ($id !== null && !ctype_digit($id)) || ($rol !== null && !ctype_alpha($rol))) {
     die('Petición no válida');
 }
 
@@ -56,10 +62,17 @@ if (!method_exists($controlador, $a)) {
     die('Acción no encontrada');
 }
 
-if ($id == null) {
+if ($id == null && $rol == null) {
     $controlador->$a();
-} else {
+}
+else if ($id !== null && $rol === null) {
     $controlador->$a($id);
+}
+else if ($id !== null && $rol !== null) {
+    $controlador->$a($id, $rol);
+}
+else if ($id === null && $rol !== null) {
+    $controlador->$a($rol);
 }
 
 unset($_SESSION['mensaje']);

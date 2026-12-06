@@ -16,7 +16,7 @@
 
 <?php if (!empty($scriptsExtra) && is_array($scriptsExtra)): ?>
     <?php foreach ($scriptsExtra as $js): ?>
-        <script src="<?= BASE_URL ?>assets/js/<?= htmlspecialchars($js) ?>"></script>
+        <script src="<?= BASE_URL ?>/js/<?= htmlspecialchars($js) ?>.js"></script>
     <?php endforeach; ?>
 <?php endif; ?>
 </body>

@@ -11,13 +11,13 @@
     </div>
     <form action="index.php?area=admin&c=usuario&a=guardar" method="POST">
         <div class="tarjeta-cuerpo">
-            <div class="grilla-3">
+            <div class="grilla-4">
                 <div class="form-grupo">
-                    <label for="nombre" class="form-etiqueta">Nombres *</label>
+                    <label for="nombres" class="form-etiqueta">Nombres *</label>
                     <input
                         type="text"
-                        id="nombre"
-                        name="nombre"
+                        id="nombres"
+                        name="nombres"
                         class="form-control"
                         placeholder="Ej. Lucía"
                         maxlength="80"
@@ -55,14 +55,14 @@
                 </div>
 
                 <div class="form-grupo">
-                    <label for="documento" class="form-etiqueta">Documento (DNI / CE) *</label>
+                    <label for="dni" class="form-etiqueta">DNI *</label>
                     <input
                         type="text"
-                        id="documento"
-                        name="documento"
+                        id="dni"
+                        name="dni"
                         class="form-control"
                         placeholder="Ej. 72345618"
-                        maxlength="20"
+                        maxlength="8"
                         required
                         value=<?= htmlspecialchars($usuario['dni']) ?>
                     >

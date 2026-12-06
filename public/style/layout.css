@@ -158,6 +158,10 @@
   margin-top: auto;
 }
 
+.invisible {
+  display: none;
+}
+
 @media (max-width: 992px) {
   .grilla-4 {
     grid-template-columns: repeat(2, 1fr);

@@ -15,3 +15,4 @@ define('ROL_ADMIN_ID', 1);
 define('ROL_VENDEDOR_ID', 2);
 define('ROL_CLIENTE_ID', 3);
 
+define('REGEX_CONTRASENA', '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/');
