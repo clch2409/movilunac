@@ -72,4 +72,33 @@ class RutaController extends Controller{
       $this->vista("admin/ruta/editar", ['ruta' => $ruta, 'sedes' => $this->sedes]);
     }
   }
+
+  public function actualizar(){
+    $model = new Ruta();
+    $resultado = $model->actualizarRuta(
+      $_POST['idRuta'],
+      $_POST['idSedeOrigen'],
+      $_POST['idSedeDestino'],
+      limpiarDatos($_POST['distancia']),
+      limpiarDatos($_POST['duracion']),
+      limpiarDatos($_POST['precioBase']),
+      $_POST['estado']
+    );
+
+    if ($resultado === -1){
+      $_SESSION['mensaje'] = "La sede de origen y la sede de destino no pueden ser iguales.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->vista("admin/ruta/editar", ['ruta' => $ruta, 'sedes' => $this->sedes]);
+    }
+    else if ($resultado === false){
+      $_SESSION['mensaje'] = "Ocurrió un error al actualizar la ruta. Por favor, inténtelo nuevamente.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->vista("admin/ruta/editar", ['ruta' => $ruta, 'sedes' => $this->sedes]);
+    }
+    else{
+      $_SESSION['mensaje'] = "Ruta actualizada correctamente.";
+      $_SESSION['tipo_mensaje'] = 'exito';
+      $this->redirigir("area=admin&c=ruta&a=index");
+    }
+  }
 }

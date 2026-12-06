@@ -2,10 +2,10 @@
 
 class Controller {
 
-  protected function vista($ruta, $datos = []){
+  protected function vista($path, $datos = []){
     extract($datos); // Convierte las llaves en variables
     require __DIR__ . '/../views/layouts/header.php';
-    require __DIR__ . '/../views/' . $ruta . '.php';
+    require __DIR__ . '/../views/' . $path . '.php';
     require __DIR__ . '/../views/layouts/footer.php';
   }
 

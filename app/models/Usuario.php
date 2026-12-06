@@ -177,15 +177,16 @@ WHERE u.idUsuario = :id");
       default => throw new Exception("Rol inválido")
     };
 
-    $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :nombreUsuario");
+    $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :nombreUsuario and idUsuario != :id");
     $prepare->execute([
-      "nombreUsuario" => $nombreUsuario
+      "nombreUsuario" => $nombreUsuario,
+      "id" => $id
     ]);
     if ($prepare->rowCount() > 0){
       return -1;
     }
 
-    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE dni = :dni");
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE dni = :dni and idUsuario != :id");
     $prepare->execute([
       "dni" => $dni
     ]);
@@ -193,17 +194,37 @@ WHERE u.idUsuario = :id");
       return -2;
     }
 
-    $prepare = $this->bd->prepare("SELECT * FROM vendedor WHERE dni = :dni");
+    $prepare = $this->bd->prepare("SELECT * FROM vendedor WHERE dni = :dni and idUsuario != :id");
     $prepare->execute([
-      "dni" => $dni
+      "dni" => $dni,
+      "id" => $id
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -2;
+    }
+
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE telefono = :telefono and idUsuario != :id");
+    $prepare->execute([
+      "telefono" => $telefono,
+      "id" => $id
     ]);
     if ($prepare->rowCount() > 0){
       return -3;
     }
 
-    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE email = :email");
+    $prepare = $this->bd->prepare("SELECT * FROM vendedor WHERE telefono = :telefono and idUsuario != :id");
     $prepare->execute([
-      "email" => $email
+      "telefono" => $telefono,
+      "id" => $id
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -3;
+    }
+
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE email = :email and idUsuario != :id");
+    $prepare->execute([
+      "email" => $email,
+      "id" => $id
     ]);
     if ($prepare->rowCount() > 0){
       return -4;

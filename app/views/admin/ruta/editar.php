@@ -9,26 +9,26 @@
     <div class="tarjeta-cabecera">
         <h3>Datos de la Ruta</h3>
     </div>
-    <form action="index.php?area=admin&c=ruta&a=guardar" method="POST">
+    <form action="index.php?area=admin&c=ruta&a=actualizar" method="POST">
         <div class="tarjeta-cuerpo">
             <div class="grilla-2">
                 <div class="form-grupo">
-                    <label for="sede_origen_id" class="form-etiqueta">Sede de Origen *</label>
-                    <select id="sede_origen_id" name="sede_origen_id" class="form-control" required>
+                    <label for="idSedeOrigen" class="form-etiqueta">Sede de Origen *</label>
+                    <select id="idSedeOrigen" name="idSedeOrigen" class="form-control" required>
                         <option value="">Seleccione sede de origen...</option>
-                        <option value="1">Terminal Plaza Norte (Lima)</option>
-                        <option value="2">Terrapuerto Trujillo (Trujillo)</option>
-                        <option value="3">Terminal Terrestre Arequipa (Arequipa)</option>
+                        <?php foreach($sedes as $sede): ?>
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= htmlspecialchars($sede['idSede']) === htmlspecialchars($ruta['idSedeOrigen']) ? 'selected' : '' ?> ><?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
                 <div class="form-grupo">
-                    <label for="sede_destino_id" class="form-etiqueta">Sede de Destino *</label>
-                    <select id="sede_destino_id" name="sede_destino_id" class="form-control" required>
+                    <label for="idSedeDestino" class="form-etiqueta">Sede de Destino *</label>
+                    <select id="idSedeDestino" name="idSedeDestino" class="form-control" required>
                         <option value="">Seleccione sede de destino...</option>
-                        <option value="1">Terminal Plaza Norte (Lima)</option>
-                        <option value="2">Terrapuerto Trujillo (Trujillo)</option>
-                        <option value="3">Terminal Terrestre Arequipa (Arequipa)</option>
+                        <?php foreach($sedes as $sede): ?>
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= htmlspecialchars($sede['idSede']) === htmlspecialchars($ruta['idSedeDestino']) ? 'selected' : '' ?> ><?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
+                        <?php endforeach; ?>
                     </select>
                     <span class="form-ayuda">Debe ser distinta a la sede de origen</span>
                 </div>
@@ -36,45 +36,48 @@
 
             <div class="grilla-4">
                 <div class="form-grupo">
-                    <label for="distancia_km" class="form-etiqueta">Distancia (km) *</label>
+                    <label for="distancia" class="form-etiqueta">Distancia (km) *</label>
                     <input
                         type="number"
-                        id="distancia_km"
-                        name="distancia_km"
+                        id="distancia"
+                        name="distancia"
                         class="form-control"
                         step="0.1"
                         min="1"
                         max="99999.9"
+                        value="<?= htmlspecialchars($ruta['distanciaKm']) ?>"
                         placeholder="Ej. 560.0"
                         required
                     >
                 </div>
 
                 <div class="form-grupo">
-                    <label for="duracion_min" class="form-etiqueta">Duración (minutos) *</label>
+                    <label for="duracion" class="form-etiqueta">Duración (minutos) *</label>
                     <input
                         type="number"
-                        id="duracion_min"
-                        name="duracion_min"
+                        id="duracion"
+                        name="duracion"
                         class="form-control"
                         min="15"
                         step="1"
                         placeholder="Ej. 540"
+                        value="<?= htmlspecialchars($ruta['duracionMin']) ?>"
                         required
                     >
                     <span class="form-ayuda">Se usará para calcular la llegada estimada</span>
                 </div>
 
                 <div class="form-grupo">
-                    <label for="precio_base" class="form-etiqueta">Precio Base (S/) *</label>
+                    <label for="precioBase" class="form-etiqueta">Precio Base (S/) *</label>
                     <input
                         type="number"
-                        id="precio_base"
-                        name="precio_base"
+                        id="precioBase"
+                        name="precioBase"
                         class="form-control"
                         step="0.01"
                         min="1"
                         placeholder="Ej. 75.00"
+                        value="<?= htmlspecialchars($ruta['precioBase']) ?>"
                         required
                     >
                 </div>
@@ -82,8 +85,8 @@
                 <div class="form-grupo">
                     <label for="estado" class="form-etiqueta">Estado *</label>
                     <select id="estado" name="estado" class="form-control" required>
-                        <option value="activa" selected>Activa</option>
-                        <option value="inactiva">Inactiva</option>
+                        <option value="activa" <?= htmlspecialchars($ruta['estado']) === 'activa' ? 'selected' : '' ?> >Activa</option>
+                        <option value="inactiva" <?= htmlspecialchars($ruta['estado']) === 'inactiva' ? 'selected' : '' ?> >Inactiva</option>
                     </select>
                 </div>
             </div>

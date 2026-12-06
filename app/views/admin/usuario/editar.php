@@ -9,7 +9,7 @@
     <div class="tarjeta-cabecera">
         <h3>Datos del Usuario</h3>
     </div>
-    <form action="index.php?area=admin&c=usuario&a=guardar" method="POST">
+    <form action="index.php?area=admin&c=usuario&a=actualizar&id=<?= $usuario['idUsuario'] ?>" method="POST">
         <div class="tarjeta-cuerpo">
             <div class="grilla-4">
                 <div class="form-grupo">
@@ -105,8 +105,6 @@
                         name="password"
                         class="form-control"
                         placeholder="Mínimo 6 caracteres"
-                        required
-
                     >
                 </div>
             </div>

@@ -1,6 +1,6 @@
 <div class="encabezado-pagina">
     <div>
-        <h1>Editar Ruta</h1>
+        <h1>Crear Nueva Ruta</h1>
     </div>
     <a href="index.php?area=admin&c=ruta&a=index" class="btn btn-borde">&larr; Volver al listado</a>
 </div>
@@ -45,7 +45,6 @@
                         step="0.1"
                         min="1"
                         max="99999.9"
-                        value="<?= htmlspecialchars($ruta['distanciaKm']) ?>"
                         placeholder="Ej. 560.0"
                         required
                     >
@@ -61,7 +60,6 @@
                         min="15"
                         step="1"
                         placeholder="Ej. 540"
-                        value="<?= htmlspecialchars($ruta['duracionMin']) ?>"
                         required
                     >
                     <span class="form-ayuda">Se usará para calcular la llegada estimada</span>
@@ -77,7 +75,6 @@
                         step="0.01"
                         min="1"
                         placeholder="Ej. 75.00"
-                        value="<?= htmlspecialchars($ruta['precioBase']) ?>"
                         required
                     >
                 </div>
@@ -85,8 +82,8 @@
                 <div class="form-grupo">
                     <label for="estado" class="form-etiqueta">Estado *</label>
                     <select id="estado" name="estado" class="form-control" required>
-                        <option value="activa" <?= htmlspecialchars($ruta['estado']) === 'activa' ? 'selected' : '' ?> >Activa</option>
-                        <option value="inactiva" <?= htmlspecialchars($ruta['estado']) === 'inactiva' ? 'selected' : '' ?> >Inactiva</option>
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
                     </select>
                 </div>
             </div>

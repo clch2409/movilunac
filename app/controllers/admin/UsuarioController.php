@@ -93,10 +93,10 @@ class UsuarioController extends Controller{
     }
   }
 
-  public function actualizar(){
+  public function actualizar($id){
     $model = new Usuario();
     $resultado = $model->actualizar(
-      limpiarDatos($_POST['idUsuario']),
+      $id,
       limpiarDatos($_POST['password']),
       limpiarDatos($_POST['estado']),
       $_POST['rol'],
@@ -112,32 +112,32 @@ class UsuarioController extends Controller{
     if ($resultado === -1){
       $_SESSION['mensaje'] = "El nombre de usuario generado ya existe. Por favor, cambie los nombres o apellidos.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($_POST['idUsuario']), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else if ($resultado === -2){
       $_SESSION['mensaje'] = "El DNI ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($_POST['idUsuario']), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else if ($resultado === -3){
       $_SESSION['mensaje'] = "El teléfono ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($_POST['idUsuario']), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else if ($resultado === -4){
       $_SESSION['mensaje'] = "El correo electrónico ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($_POST['idUsuario']), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else if ($resultado === -5){
       $_SESSION['mensaje'] = "El nombre de usuario generado ya existe. Por favor, cambie los nombres o apellidos.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($_POST['idUsuario']), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else if ($resultado === 0){
       $_SESSION['mensaje'] = "Ocurrió un error al actualizar el usuario. Por favor, inténtelo nuevamente.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($_POST['idUsuario']), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else{
       $this->redirigir("area=admin&c=usuario&a=index");
