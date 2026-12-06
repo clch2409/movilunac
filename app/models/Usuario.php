@@ -188,7 +188,8 @@ WHERE u.idUsuario = :id");
 
     $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE dni = :dni and idUsuario != :id");
     $prepare->execute([
-      "dni" => $dni
+      "dni" => $dni,
+      "id" => $id
     ]);
     if ($prepare->rowCount() > 0){
       return -2;
@@ -234,25 +235,27 @@ WHERE u.idUsuario = :id");
     try{
       if (!empty($contrasena)){
         $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
-        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, contrasena = :contrasena, estado = :estado WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, contrasena = :contrasena, estado = :estado, idrol = :idrol WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
           "nombreUsuario" => $nombreUsuario,
           "contrasena" => $password_hash,
-          "estado" => $estado
+          "estado" => $estado,
+          "idrol" => $idRol
         ]);
       }
       else{
-        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, estado = :estado WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, estado = :estado, idrol = :idrol WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
           "nombreUsuario" => $nombreUsuario,
-          "estado" => $estado
+          "estado" => $estado,
+          "idrol" => $idRol
         ]);
       }
 
       if ($idRol == ROL_CLIENTE_ID){
-        $prepare = $this->bd->prepare("UPDATE cliente SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE cliente SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono, email = :email WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
           "nombres" => $nombres,
@@ -264,7 +267,7 @@ WHERE u.idUsuario = :id");
         ]);
       }
       else if ($idRol == ROL_VENDEDOR_ID){
-        $prepare = $this->bd->prepare("UPDATE vendedor SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono, idSede = :idSede WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE vendedor SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono, email = :email, idSede = :idSede WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
           "nombres" => $nombres,
@@ -332,7 +335,7 @@ WHERE u.idUsuario = :id");
   }
 
   public function generarNombreUsuario($nombre, $apPaterno){
-    $nombre = lcfirst($nombre);
+    $nombre = lcfirst(explode(" ", $nombre)[0]);
     $apPaterno = lcfirst($apPaterno);
     return "$nombre.$apPaterno@movilunac.pe";
   }

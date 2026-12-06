@@ -1,7 +1,7 @@
 <div class="encabezado-pagina">
     <div>
         <h1>Editar Usuario</h1>
-      </div>
+    </div>
     <a href="index.php?area=admin&c=usuario&a=index" class="btn btn-borde">&larr; Volver al listado</a>
 </div>
 
@@ -21,8 +21,8 @@
                         class="form-control"
                         placeholder="Ej. Lucía"
                         maxlength="80"
+                        value="<?= $usuario['nombres'] ?>"
                         required
-                        value=<?= htmlspecialchars($usuario['nombres']) ?>
                     >
                 </div>
 
@@ -33,10 +33,10 @@
                         id="apPaterno"
                         name="apPaterno"
                         class="form-control"
-                        placeholder="Ej. Rojas"
+                        placeholder="Ej. Paredes"
                         maxlength="80"
+                        value="<?= $usuario['apPaterno'] ?>"
                         required
-                        value=<?= htmlspecialchars($usuario['apPaterno']) ?>
                     >
                 </div>
 
@@ -49,8 +49,8 @@
                         class="form-control"
                         placeholder="Ej. Rojas"
                         maxlength="80"
+                        value="<?= $usuario['apMaterno'] ?>"
                         required
-                        value=<?= htmlspecialchars($usuario['apMaterno']) ?>
                     >
                 </div>
 
@@ -63,8 +63,8 @@
                         class="form-control"
                         placeholder="Ej. 72345618"
                         maxlength="8"
+                        value="<?= $usuario['dni'] ?>"
                         required
-                        value=<?= htmlspecialchars($usuario['dni']) ?>
                     >
                 </div>
             </div>
@@ -79,8 +79,8 @@
                         class="form-control"
                         placeholder="Ej. lparedes@movilunac.pe"
                         maxlength="100"
+                        value="<?= $usuario['email'] ?>"
                         required
-                        value=<?= htmlspecialchars($usuario['email']) ?>
                     >
                 </div>
 
@@ -93,7 +93,7 @@
                         class="form-control"
                         placeholder="Ej. 912345678"
                         maxlength="20"
-                        value=<?= htmlspecialchars($usuario['telefono']) ?>
+                        value="<?= $usuario['telefono'] ?>"
                     >
                 </div>
 
@@ -105,6 +105,7 @@
                         name="password"
                         class="form-control"
                         placeholder="Mínimo 6 caracteres"
+                        required
                     >
                 </div>
             </div>
@@ -112,21 +113,21 @@
             <div class="grilla-3">
                 <div class="form-grupo">
                     <label for="rol" class="form-etiqueta">Rol *</label>
-                    <select id="rol" name="rol" class="form-control" required>
+                    <select id="rol-select" name="rol" class="form-control" required>
                         <?php foreach($roles as $rol => $nombreRol): ?>
-                            <option value="<?= htmlspecialchars($rol) ?>" <?= $usuario['nombreRol'] == $rol ? 'selected' : '' ?>>
+                            <option value="<?= htmlspecialchars($rol) ?>" <?= $usuario['idrol'] == $rol ? 'selected' : '' ?>>
                                 <?= htmlspecialchars(ucfirst($nombreRol)) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
-                <div class="form-grupo">
-                    <label for="sede_id" class="form-etiqueta">Sede Asignada</label>
-                    <select id="sede_id" name="sede_id" class="form-control">
+                <div class="form-grupo" id="form-group-sede">
+                    <label for="idSede" class="form-etiqueta">Sede Asignada</label>
+                    <select id="sede" name="idSede" class="form-control">
                         <option value="">Ninguna (Solo aplica a vendedores)</option>
                         <?php foreach($sedes as $sede): ?>
-                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= $usuario['sede'] == $sede['nombre'] ? 'selected' : '' ?>>
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= $usuario['idSede'] == $sede['idSede'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['direccion']) ?>)
                             </option>
                         <?php endforeach; ?>
@@ -137,8 +138,8 @@
                 <div class="form-grupo">
                     <label for="estado" class="form-etiqueta">Estado *</label>
                     <select id="estado" name="estado" class="form-control" required>
-                        <option value="activo" <?= $usuario['estado'] == 'activo' ? 'selected' : '' ?>>Activo</option>
-                        <option value="inactivo" <?= $usuario['estado'] == 'inactivo' ? 'selected' : '' ?>>Inactivo</option>
+                        <option value="activo" <?= $usuario['estado'] == 'activo' ? 'selected' : '' ?> >Activo</option>
+                        <option value="inactivo" <?= $usuario['estado'] == 'inactivo' ? 'selected' : '' ?> >Inactivo</option>
                     </select>
                 </div>
             </div>
@@ -146,7 +147,7 @@
 
         <div class="tarjeta-pie">
             <a href="index.php?area=admin&c=usuario&a=index" class="btn btn-borde">Cancelar</a>
-            <button type="submit" class="btn btn-primario">Actualizar Usuario</button>
+            <button type="submit" class="btn btn-primario">Guardar Usuario</button>
         </div>
     </form>
 </div>
