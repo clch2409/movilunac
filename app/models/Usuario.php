@@ -88,6 +88,22 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
       "dni" => $dni
     ]);
     if ($prepare->rowCount() > 0){
+      return -2;
+    }
+
+    $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE telefono = :telefono");
+    $prepare->execute([
+      "telefono" => $telefono
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -3;
+    }
+
+    $prepare = $this->bd->prepare("SELECT * FROM vendedor WHERE telefono = :telefono");
+    $prepare->execute([
+      "telefono" => $telefono
+    ]);
+    if ($prepare->rowCount() > 0){
       return -3;
     }
 
@@ -99,12 +115,20 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
       return -4;
     }
 
+    $prepare = $this->bd->prepare("SELECT * FROM vendedor WHERE email = :email");
+    $prepare->execute([
+      "email" => $email
+    ]);
+    if ($prepare->rowCount() > 0){
+      return -4;
+    }
+
     if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-      return -6; // Correo electrónico inválido
+      return -5; // Correo electrónico inválido
     }
 
     if (!preg_match(REGEX_CONTRASENA, $contrasena)) {
-      return -7; // Contraseña no cumple con los requisitos
+      return -6; // Contraseña no cumple con los requisitos
     }
 
     $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
@@ -168,14 +192,8 @@ WHERE u.idUsuario = :id");
     return $prepare->fetch(PDO::FETCH_ASSOC);
   }
 
-  public function actualizar($id, $contrasena, $estado, $rol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $idSede = null){
+  public function actualizar($id, $contrasena, $estado, $idRol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $idSede = null){
     $nombreUsuario = $this->generarNombreUsuario($nombres, $apPaterno);
-    $idRol = match($rol){
-      "admin" => ROL_ADMIN_ID,
-      "vendedor" => ROL_VENDEDOR_ID,
-      "cliente" => ROL_CLIENTE_ID,
-      default => throw new Exception("Rol inválido")
-    };
 
     $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :nombreUsuario and idUsuario != :id");
     $prepare->execute([
@@ -231,6 +249,14 @@ WHERE u.idUsuario = :id");
       return -4;
     }
 
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+      return -5; // Correo electrónico inválido
+    }
+
+    if (!empty($contrasena) && !preg_match(REGEX_CONTRASENA, $contrasena)) {
+      return -6; // Contraseña no cumple con los requisitos
+    }
+
     $this->bd->beginTransaction();
     try{
       if (!empty($contrasena)){
@@ -241,7 +267,6 @@ WHERE u.idUsuario = :id");
           "nombreUsuario" => $nombreUsuario,
           "contrasena" => $password_hash,
           "estado" => $estado,
-          "idrol" => $idRol
         ]);
       }
       else{
@@ -250,7 +275,6 @@ WHERE u.idUsuario = :id");
           "id" => $id,
           "nombreUsuario" => $nombreUsuario,
           "estado" => $estado,
-          "idrol" => $idRol
         ]);
       }
 
@@ -287,7 +311,7 @@ WHERE u.idUsuario = :id");
       return ($e->errorInfo[1] ?? 0) == 1062 ? -5 : 0;   // 1062 = valor duplicado (UNIQUE)
     }
     $this->bd->commit();
-    return $prepare->rowCount();
+    return true;
   }
 
   public function buscarUsuarioPorDni($dni, $tipoUsuario){

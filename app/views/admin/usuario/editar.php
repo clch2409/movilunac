@@ -21,7 +21,7 @@
                         class="form-control"
                         placeholder="Ej. Lucía"
                         maxlength="80"
-                        value="<?= $usuario['nombres'] ?>"
+                        value="<?= htmlspecialchars($usuario['nombres']) ?>"
                         required
                     >
                 </div>
@@ -35,7 +35,7 @@
                         class="form-control"
                         placeholder="Ej. Paredes"
                         maxlength="80"
-                        value="<?= $usuario['apPaterno'] ?>"
+                        value="<?= htmlspecialchars($usuario['apPaterno']) ?>"
                         required
                     >
                 </div>
@@ -49,7 +49,7 @@
                         class="form-control"
                         placeholder="Ej. Rojas"
                         maxlength="80"
-                        value="<?= $usuario['apMaterno'] ?>"
+                        value="<?= htmlspecialchars($usuario['apMaterno']) ?>"
                         required
                     >
                 </div>
@@ -63,7 +63,7 @@
                         class="form-control"
                         placeholder="Ej. 72345618"
                         maxlength="8"
-                        value="<?= $usuario['dni'] ?>"
+                        value="<?= htmlspecialchars($usuario['dni']) ?>"
                         required
                     >
                 </div>
@@ -79,7 +79,7 @@
                         class="form-control"
                         placeholder="Ej. lparedes@movilunac.pe"
                         maxlength="100"
-                        value="<?= $usuario['email'] ?>"
+                        value="<?= htmlspecialchars($usuario['email']) ?>"
                         required
                     >
                 </div>
@@ -93,7 +93,7 @@
                         class="form-control"
                         placeholder="Ej. 912345678"
                         maxlength="20"
-                        value="<?= $usuario['telefono'] ?>"
+                        value="<?= htmlspecialchars($usuario['telefono']) ?>"
                     >
                 </div>
 
@@ -105,29 +105,19 @@
                         name="password"
                         class="form-control"
                         placeholder="Mínimo 6 caracteres"
-                        required
                     >
                 </div>
             </div>
 
             <div class="grilla-3">
-                <div class="form-grupo">
-                    <label for="rol" class="form-etiqueta">Rol *</label>
-                    <select id="rol-select" name="rol" class="form-control" required>
-                        <?php foreach($roles as $rol => $nombreRol): ?>
-                            <option value="<?= htmlspecialchars($rol) ?>" <?= $usuario['idrol'] == $rol ? 'selected' : '' ?>>
-                                <?= htmlspecialchars(ucfirst($nombreRol)) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+                <input type="hidden" name="idRol" value="<?= $usuario['idRol'] ?>">
 
                 <div class="form-grupo" id="form-group-sede">
                     <label for="idSede" class="form-etiqueta">Sede Asignada</label>
                     <select id="sede" name="idSede" class="form-control">
                         <option value="">Ninguna (Solo aplica a vendedores)</option>
                         <?php foreach($sedes as $sede): ?>
-                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= $usuario['idSede'] == $sede['idSede'] ? 'selected' : '' ?>>
+                            <option value="<?= htmlspecialchars($sede['nombre']) ?>" <?= $usuario['sede'] == $sede['nombre'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['direccion']) ?>)
                             </option>
                         <?php endforeach; ?>

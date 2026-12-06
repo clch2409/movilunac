@@ -25,18 +25,17 @@ class UsuarioController extends Controller{
 
   public function editar($id){
     $model = new Usuario();
-    $this->vista("admin/usuario/editar", ["usuario" => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["usuario"]]);
+    $this->vista("admin/usuario/editar", ["usuario" => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
   }
 
   public function crear(){
-    $model = new Sede();
     $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["usuario"]]);
   }
 
   public function guardar(){
     $model = new Usuario();
     $resultado = $model->registrar(
-      limpiarDatos($_POST['password']),
+      $_POST['password'],
       limpiarDatos($_POST['estado']),
       $_POST['rol'],
       limpiarDatos($_POST['nombres']),
@@ -69,16 +68,11 @@ class UsuarioController extends Controller{
       $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else if ($resultado === -5){
-      $_SESSION['mensaje'] = "El nombre de usuario generado ya existe. Por favor, cambie los nombres o apellidos.";
-      $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
-    }
-    else if ($resultado === -6){
       $_SESSION['mensaje'] = "El correo electrónico ingresado no es válido.";
       $_SESSION['tipo_mensaje'] = 'error';
       $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
-    else if ($resultado === -7){
+    else if ($resultado === -6){
       $_SESSION['mensaje'] = "La contraseña no cumple con los requisitos de seguridad.";
       $_SESSION['tipo_mensaje'] = 'error';
       $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
@@ -97,9 +91,9 @@ class UsuarioController extends Controller{
     $model = new Usuario();
     $resultado = $model->actualizar(
       $id,
-      limpiarDatos($_POST['password']),
+      $_POST['password'],
       limpiarDatos($_POST['estado']),
-      $_POST['rol'],
+      $_POST['idRol'],
       limpiarDatos($_POST['nombres']),
       limpiarDatos($_POST['apPaterno']),
       limpiarDatos($_POST['apMaterno']),
@@ -130,7 +124,12 @@ class UsuarioController extends Controller{
       $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
     else if ($resultado === -5){
-      $_SESSION['mensaje'] = "El nombre de usuario generado ya existe. Por favor, cambie los nombres o apellidos.";
+      $_SESSION['mensaje'] = "El correo electrónico ingresado no es válido.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+    }
+    else if ($resultado === -6){
+      $_SESSION['mensaje'] = "La contraseña no cumple con los requisitos de seguridad.";
       $_SESSION['tipo_mensaje'] = 'error';
       $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
     }
