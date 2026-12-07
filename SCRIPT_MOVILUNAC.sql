@@ -123,7 +123,7 @@ ENGINE = InnoDB;
 -- Table `movilunac`.`ruta`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `movilunac`.`ruta` (
-  `idRuta` INT NOT NULL,
+  `idRuta` INT NOT NULL AUTO_INCREMENT,
   `idSedeOrigen` INT NOT NULL,
   `idSedeDestino` INT NOT NULL,
   `distanciaKm` DECIMAL(6,1) NOT NULL,

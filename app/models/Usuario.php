@@ -59,7 +59,7 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
     return $usuarioEncontrado;
   }
 
-  public function registrar($contrasena, $estado, $rol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $idSede = null){
+  public function registrar($contrasena, $estado, $rol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $fechaContratacion, $idSede = null){
     $nombreUsuario = $this->generarNombreUsuario($nombres, $apPaterno);
     $idRol = match($rol){
       "admin" => ROL_ADMIN_ID,
@@ -131,6 +131,10 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
       return -6; // Contraseña no cumple con los requisitos
     }
 
+    if ($idRol == ROL_VENDEDOR_ID && empty($idSede)) {
+      return -7; // El vendedor debe tener una sede asignada
+    }
+
     $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
 
     $this->bd->beginTransaction();
@@ -152,10 +156,10 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
           ]);
         }
         else if ($idRol == ROL_VENDEDOR_ID){
-          $prepare = $this->bd->prepare("INSERT INTO vendedor (nombres, apPaterno, apMaterno, dni, telefono, fechaContratacion, email, idSede, idUsuario) VALUES (:nombres, :apPaterno, :apMaterno, :dni, :telefono, CURDATE(), :email, :idSede, :idUsuario)");
+          $prepare = $this->bd->prepare("INSERT INTO vendedor (nombres, apPaterno, apMaterno, dni, telefono, fechaContratacion, email, idSede, idUsuario) VALUES (:nombres, :apPaterno, :apMaterno, :dni, :telefono, :fechaContratacion, :email, :idSede, :idUsuario)");
           $prepare->execute([
             "nombres" => $nombres, "apPaterno" => $apPaterno, "apMaterno" => $apMaterno,
-            "dni" => $dni, "telefono" => $telefono, "email" => $email,
+            "dni" => $dni, "telefono" => $telefono, "email" => $email, "fechaContratacion" => $fechaContratacion,
             "idSede" => $idSede, "idUsuario" => $idUsuario
           ]);
         }
@@ -166,20 +170,23 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
       if ($this->bd->inTransaction()) {
         $this->bd->rollBack();
       }
-      return ($e->errorInfo[1] ?? 0) == 1062 ? -5 : 0;   // 1062 = valor duplicado (UNIQUE)
+      $_SESSION['debug'] = $e->getMessage();
+      return ($e->errorInfo[1] ?? 0) == 1062 ? -7 : 0;   // 1062 = valor duplicado (UNIQUE)
     }
   }
 
   public function obtenerUsuarioPorId($id){
     $prepare = $this->bd->prepare("SELECT u.idUsuario, u.nombreUsuario, u.estado,
        r.nombreRol,
+       r.idRol,
        COALESCE(c.nombres,    v.nombres)    AS nombres,
        COALESCE(c.apPaterno,  v.apPaterno)  AS apPaterno,
        COALESCE(c.apMaterno,  v.apMaterno)  AS apMaterno,
        COALESCE(c.dni,        v.dni)        AS dni,
        COALESCE(c.telefono,   v.telefono)   AS telefono,
         COALESCE(c.email,      v.email)      AS email,
-       s.nombre AS sede
+       s.nombre AS sede,
+       s.idSede AS idSede
 FROM usuario u
 JOIN rol r            ON r.idRol = u.idrol
 LEFT JOIN cliente c   ON c.idUsuario = u.idUsuario
@@ -192,7 +199,7 @@ WHERE u.idUsuario = :id");
     return $prepare->fetch(PDO::FETCH_ASSOC);
   }
 
-  public function actualizar($id, $contrasena, $estado, $idRol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $idSede = null){
+  public function actualizar($id, $contrasena, $estado, $idRol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $fechaContratacion, $idSede = null){
     $nombreUsuario = $this->generarNombreUsuario($nombres, $apPaterno);
 
     $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :nombreUsuario and idUsuario != :id");
@@ -257,11 +264,15 @@ WHERE u.idUsuario = :id");
       return -6; // Contraseña no cumple con los requisitos
     }
 
+    if ($idRol == ROL_VENDEDOR_ID && empty($idSede)) {
+      return -7; // El vendedor debe tener una sede asignada
+    }
+
     $this->bd->beginTransaction();
     try{
       if (!empty($contrasena)){
         $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
-        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, contrasena = :contrasena, estado = :estado, idrol = :idrol WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, contrasena = :contrasena, estado = :estado WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
           "nombreUsuario" => $nombreUsuario,
@@ -270,7 +281,7 @@ WHERE u.idUsuario = :id");
         ]);
       }
       else{
-        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, estado = :estado, idrol = :idrol WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, estado = :estado WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
           "nombreUsuario" => $nombreUsuario,
@@ -291,7 +302,7 @@ WHERE u.idUsuario = :id");
         ]);
       }
       else if ($idRol == ROL_VENDEDOR_ID){
-        $prepare = $this->bd->prepare("UPDATE vendedor SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono, email = :email, idSede = :idSede WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE vendedor SET nombres = :nombres, apPaterno = :apPaterno, apMaterno = :apMaterno, dni = :dni, telefono = :telefono, email = :email, fechaContratacion = :fechaContratacion, idSede = :idSede WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
           "nombres" => $nombres,
@@ -300,6 +311,7 @@ WHERE u.idUsuario = :id");
           "dni" => $dni,
           "telefono" => $telefono,
           "email" => $email,
+          "fechaContratacion" => $fechaContratacion,
           "idSede" => $idSede
         ]);
       }
@@ -308,6 +320,7 @@ WHERE u.idUsuario = :id");
       if ($this->bd->inTransaction()) {
         $this->bd->rollBack();
       }
+      $_SESSION['debug'] = $e->getMessage();
       return ($e->errorInfo[1] ?? 0) == 1062 ? -5 : 0;   // 1062 = valor duplicado (UNIQUE)
     }
     $this->bd->commit();
@@ -352,6 +365,7 @@ WHERE u.idUsuario = :id");
       if ($this->bd->inTransaction()) {
         $this->bd->rollBack();
       }
+      $_SESSION['debug'] = $e->getMessage();
       return 0;
     }
     $this->bd->commit();

@@ -12,7 +12,11 @@
     <div class="tarjeta">
         <div class="tarjeta-cabecera">
             <h3>Datos del Terrapuerto</h3>
-            <span class="badge badge-exito">Activa</span>
+            <?php if ($sedeEncontrada['estado'] === 'activo'): ?>
+                <span class="badge badge-exito">Activo</span>
+            <?php else: ?>
+                <span class="badge badge-error">Inactivo</span>
+            <?php endif; ?>
         </div>
         <div class="tarjeta-cuerpo">
             <ul class="lista-detalle">
@@ -78,7 +82,7 @@
                               <?php elseif ($bus['estado'] == 'mantenimiento'): ?>
                                   <span class="badge badge-error"><?= ucfirst($bus['estado']) ?></span>
                               <?php else: ?>
-                                  <span class="badge badge-info"><?= ucfirst($bus['estado']) ?></span
+                                  <span class="badge badge-info"><?= ucfirst($bus['estado']) ?></span>
                               <?php endif; ?>
                           </td>
                           <td>

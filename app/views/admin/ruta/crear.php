@@ -17,7 +17,7 @@
                     <select id="idSedeOrigen" name="idSedeOrigen" class="form-control" required>
                         <option value="">Seleccione sede de origen...</option>
                         <?php foreach($sedes as $sede): ?>
-                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= htmlspecialchars($sede['idSede']) === htmlspecialchars($ruta['idSedeOrigen']) ? 'selected' : '' ?> ><?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>"> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -27,7 +27,7 @@
                     <select id="idSedeDestino" name="idSedeDestino" class="form-control" required>
                         <option value="">Seleccione sede de destino...</option>
                         <?php foreach($sedes as $sede): ?>
-                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= htmlspecialchars($sede['idSede']) === htmlspecialchars($ruta['idSedeDestino']) ? 'selected' : '' ?> ><?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>"><?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
                         <?php endforeach; ?>
                     </select>
                     <span class="form-ayuda">Debe ser distinta a la sede de origen</span>
@@ -82,8 +82,8 @@
                 <div class="form-grupo">
                     <label for="estado" class="form-etiqueta">Estado *</label>
                     <select id="estado" name="estado" class="form-control" required>
-                        <option value="activo">Activo</option>
-                        <option value="inactivo">Inactivo</option>
+                        <option value="activa">Activa</option>
+                        <option value="inactiva">Inactiva</option>
                     </select>
                 </div>
             </div>

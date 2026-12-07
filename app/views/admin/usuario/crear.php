@@ -65,7 +65,7 @@
                 </div>
             </div>
 
-            <div class="grilla-3">
+            <div class="grilla-4">
                 <div class="form-grupo">
                     <label for="email" class="form-etiqueta">Correo Electrónico *</label>
                     <input
@@ -87,7 +87,7 @@
                         name="telefono"
                         class="form-control"
                         placeholder="Ej. 912345678"
-                        maxlength="20"
+                        maxlength="9"
                     >
                 </div>
 
@@ -102,11 +102,19 @@
                         required
                     >
                 </div>
+
+                <div class="form-grupo">
+                    <label for="estado" class="form-etiqueta">Estado *</label>
+                    <select id="estado" name="estado" class="form-control" required>
+                        <option value="activo" selected>Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
             </div>
 
             <div class="grilla-3">
                 <div class="form-grupo">
-                    <label for="rol" class="form-etiqueta">Rol *</label>
+                    <label for="rol-select" class="form-etiqueta">Rol *</label>
                     <select id="rol-select" name="rol" class="form-control" required>
                         <?php foreach($roles as $rol => $nombreRol): ?>
                             <option value="<?= htmlspecialchars($rol) ?>">
@@ -118,8 +126,7 @@
 
                 <div class="form-grupo" id="form-group-sede">
                     <label for="idSede" class="form-etiqueta">Sede Asignada</label>
-                    <select id="sede" name="idSede" class="form-control">
-                        <option value="">Ninguna (Solo aplica a vendedores)</option>
+                    <select id="idSede" name="idSede" class="form-control" required>
                         <?php foreach($sedes as $sede): ?>
                             <option value="<?= htmlspecialchars($sede['idSede']) ?>">
                                 <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['direccion']) ?>)
@@ -129,12 +136,15 @@
                     <span class="form-ayuda">Obligatorio si el rol seleccionado es Vendedor</span>
                 </div>
 
-                <div class="form-grupo">
-                    <label for="estado" class="form-etiqueta">Estado *</label>
-                    <select id="estado" name="estado" class="form-control" required>
-                        <option value="activo" selected>Activo</option>
-                        <option value="inactivo">Inactivo</option>
-                    </select>
+                <div class="form-grupo" id="form-grupo-fecha">
+                    <label for="fecha-contratacion" class="form-etiqueta">Fecha de Contratación</label>
+                    <input
+                        type="date"
+                        id="fechaContratacion"
+                        name="fecha-contratacion"
+                        class="form-control"
+                        required
+                    >
                 </div>
             </div>
         </div>

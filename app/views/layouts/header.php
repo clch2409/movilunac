@@ -43,6 +43,9 @@
                 <div class="alerta alerta-<?= htmlspecialchars($tipoMensaje) ?>">
                     <?= htmlspecialchars($_SESSION['mensaje']) ?>
                 </div>
+                <div class="alerta alerta-<?= htmlspecialchars($tipoMensaje) ?>">
+                    <?= htmlspecialchars($_SESSION['debug']) ?>
+                </div>
                 <?php
                     unset($_SESSION['mensaje'], $_SESSION['tipo_mensaje']);
                 ?>

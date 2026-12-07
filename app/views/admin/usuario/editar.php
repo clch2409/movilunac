@@ -69,7 +69,7 @@
                 </div>
             </div>
 
-            <div class="grilla-3">
+            <div class="grilla-4">
                 <div class="form-grupo">
                     <label for="email" class="form-etiqueta">Correo Electrónico *</label>
                     <input
@@ -107,24 +107,6 @@
                         placeholder="Mínimo 6 caracteres"
                     >
                 </div>
-            </div>
-
-            <div class="grilla-3">
-                <input type="hidden" name="idRol" value="<?= $usuario['idRol'] ?>">
-
-                <div class="form-grupo" id="form-group-sede">
-                    <label for="idSede" class="form-etiqueta">Sede Asignada</label>
-                    <select id="sede" name="idSede" class="form-control">
-                        <option value="">Ninguna (Solo aplica a vendedores)</option>
-                        <?php foreach($sedes as $sede): ?>
-                            <option value="<?= htmlspecialchars($sede['nombre']) ?>" <?= $usuario['sede'] == $sede['nombre'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['direccion']) ?>)
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <span class="form-ayuda">Obligatorio si el rol seleccionado es Vendedor</span>
-                </div>
-
                 <div class="form-grupo">
                     <label for="estado" class="form-etiqueta">Estado *</label>
                     <select id="estado" name="estado" class="form-control" required>
@@ -132,6 +114,34 @@
                         <option value="inactivo" <?= $usuario['estado'] == 'inactivo' ? 'selected' : '' ?> >Inactivo</option>
                     </select>
                 </div>
+                
+            </div>
+
+            <div class="grilla-3">
+                <input type="hidden" id="idRol" name="idRol" value="<?= $usuario['idRol'] ?>">
+
+                <div class="form-grupo" id="form-group-sede">
+                    <label for="idSede" class="form-etiqueta">Sede Asignada</label>
+                    <select id="idSede" name="idSede" class="form-control" required>
+                        <?php foreach($sedes as $sede): ?>
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>" <?= $usuario['idSede'] == $sede['idSede'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['direccion']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span class="form-ayuda">Obligatorio si el rol seleccionado es Vendedor</span>
+                </div>
+                <div class="form-grupo" id="fechaContratacion">
+                    <label for="fecha-contratacion" class="form-etiqueta">Fecha de Contratación *</label>
+                    <input
+                        type="date"
+                        id="fecha-contratacion"
+                        name="fecha-contratacion"
+                        class="form-control"
+                        required
+                    >
+                </div>
+                
             </div>
         </div>
 

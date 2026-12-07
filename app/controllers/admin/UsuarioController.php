@@ -25,11 +25,11 @@ class UsuarioController extends Controller{
 
   public function editar($id){
     $model = new Usuario();
-    $this->vista("admin/usuario/editar", ["usuario" => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+    $this->vista("admin/usuario/editar", ["usuario" => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
   }
 
   public function crear(){
-    $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["usuario"]]);
+    $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
   }
 
   public function guardar(){
@@ -44,43 +44,49 @@ class UsuarioController extends Controller{
       limpiarDatos($_POST['dni']),
       limpiarDatos($_POST['telefono']),
       $_POST['email'],
+      $_POST['fechaContratacion'],
       isset($_POST['idSede']) ? $_POST['idSede'] : null
     );
 
     if ($resultado === -1){
       $_SESSION['mensaje'] = "El nombre de usuario generado ya existe. Por favor, cambie los nombres o apellidos.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
     }
     else if ($resultado === -2){
       $_SESSION['mensaje'] = "El DNI ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
     }
     else if ($resultado === -3){
       $_SESSION['mensaje'] = "El teléfono ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
     }
     else if ($resultado === -4){
       $_SESSION['mensaje'] = "El correo electrónico ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
     }
     else if ($resultado === -5){
       $_SESSION['mensaje'] = "El correo electrónico ingresado no es válido.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
     }
     else if ($resultado === -6){
       $_SESSION['mensaje'] = "La contraseña no cumple con los requisitos de seguridad.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
+    }
+    else if ($resultado === -7){
+      $_SESSION['mensaje'] = "El vendedor debe de tener una sede asignada.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
     }
     else if ($resultado === 0){
       $_SESSION['mensaje'] = "Ocurrió un error al registrar el usuario. Por favor, inténtelo nuevamente.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/crear", ['roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["crearUsuario"]]);
     }
     else{
       $this->redirigir("area=admin&c=usuario&a=index");
@@ -100,43 +106,49 @@ class UsuarioController extends Controller{
       limpiarDatos($_POST['dni']),
       limpiarDatos($_POST['telefono']),
       $_POST['email'],
+      $_POST['fechaContratacion'],
       isset($_POST['idSede']) ? $_POST['idSede'] : null
     );
 
     if ($resultado === -1){
       $_SESSION['mensaje'] = "El nombre de usuario generado ya existe. Por favor, cambie los nombres o apellidos.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
     }
     else if ($resultado === -2){
       $_SESSION['mensaje'] = "El DNI ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
     }
     else if ($resultado === -3){
       $_SESSION['mensaje'] = "El teléfono ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
     }
     else if ($resultado === -4){
       $_SESSION['mensaje'] = "El correo electrónico ingresado ya está registrado.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
     }
     else if ($resultado === -5){
       $_SESSION['mensaje'] = "El correo electrónico ingresado no es válido.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
     }
     else if ($resultado === -6){
       $_SESSION['mensaje'] = "La contraseña no cumple con los requisitos de seguridad.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
+    }
+    else if ($resultado === -7){
+      $_SESSION['mensaje'] = "El vendedor debe de tener una sede asignada.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
     }
     else if ($resultado === 0){
       $_SESSION['mensaje'] = "Ocurrió un error al actualizar el usuario. Por favor, inténtelo nuevamente.";
       $_SESSION['tipo_mensaje'] = 'error';
-      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes]);
+      $this->vista("admin/usuario/editar", ['usuario' => $model->obtenerUsuarioPorId($id), 'roles' => Usuario::ROLES_USUARIO, 'sedes' => $this->sedes, "scriptsExtra" => ["actualizarUsuario"]]);
     }
     else{
       $this->redirigir("area=admin&c=usuario&a=index");
@@ -157,6 +169,10 @@ class UsuarioController extends Controller{
     }
     else if ($resultado === -2){
       $_SESSION['mensaje'] = "No se puede eliminar el usuario que está actualmente logueado.";
+      $_SESSION['tipo_mensaje'] = 'error';
+    }
+    else if ($resultado === -3){
+      $_SESSION['mensaje'] = "No se puede eliminar un usuario administrador.";
       $_SESSION['tipo_mensaje'] = 'error';
     }
     else{
