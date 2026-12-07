@@ -9,7 +9,7 @@
     <div class="tarjeta-cabecera">
         <h3>Datos de la Ruta</h3>
     </div>
-    <form action="index.php?area=admin&c=ruta&a=actualizar" method="POST">
+    <form action="index.php?area=admin&c=ruta&a=actualizar&id=<?= htmlspecialchars($ruta['idRuta']) ?>" method="POST">
         <div class="tarjeta-cuerpo">
             <div class="grilla-2">
                 <div class="form-grupo">

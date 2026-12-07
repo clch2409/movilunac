@@ -18,6 +18,13 @@ class Bus extends Model{
     return $buses;
   }
 
+  public function listarBusesDisponibles(){
+    $query = $this->bd->query("SELECT bus.*, sede.nombre AS nombreSede FROM bus INNER JOIN sede ON bus.idSede = sede.idSede WHERE bus.estado = 'disponible'");
+    $buses = $query->fetchAll(PDO::FETCH_ASSOC);
+    
+    return $buses;
+  }
+
   public function encontrarBusPorId($id){
     $prepare = $this->bd->prepare("SELECT * FROM bus WHERE idBus = :id");
     $prepare->execute([

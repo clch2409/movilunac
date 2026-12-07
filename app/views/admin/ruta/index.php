@@ -29,7 +29,13 @@
                 <td><?= htmlspecialchars($ruta['distancia']) ?> km</td>
                 <td><?= htmlspecialchars($ruta['duracion']) ?> min</td>
                 <td>S/ <?= htmlspecialchars($ruta['precioBase']) ?></td>
-                <td><?= htmlspecialchars($ruta['estado']) ?></td>
+                <td>
+                    <?php if ($ruta['estado'] === 'activa'): ?>
+                        <span class="badge badge-exito">Activa</span>
+                    <?php else: ?>
+                        <span class="badge badge-error">Inactiva</span>
+                    <?php endif; ?>
+                </td>
                 <td class="acciones">
                     <a href="index.php?area=admin&c=ruta&a=editar&id=<?= $ruta['idRuta'] ?>" class="btn btn-secundario">
                       <span class="material-symbols-outlined">edit</span>

@@ -48,7 +48,7 @@ class RutaController extends Controller{
       $_SESSION['tipo_mensaje'] = 'error';
       $this->vista("admin/ruta/crear", ['sedes' => $this->sedes]);
     }
-    else if ($resultado === false){
+    else if ($resultado === 0){
       $_SESSION['mensaje'] = "Ocurrió un error al registrar la ruta. Por favor, inténtelo nuevamente.";
       $_SESSION['tipo_mensaje'] = 'error';
       $this->vista("admin/ruta/crear", ['sedes' => $this->sedes]);
@@ -73,10 +73,10 @@ class RutaController extends Controller{
     }
   }
 
-  public function actualizar(){
+  public function actualizar($id){
     $model = new Ruta();
     $resultado = $model->actualizarRuta(
-      $_POST['idRuta'],
+      $id,
       $_POST['idSedeOrigen'],
       $_POST['idSedeDestino'],
       limpiarDatos($_POST['distancia']),
@@ -90,7 +90,7 @@ class RutaController extends Controller{
       $_SESSION['tipo_mensaje'] = 'error';
       $this->vista("admin/ruta/editar", ['ruta' => $ruta, 'sedes' => $this->sedes]);
     }
-    else if ($resultado === false){
+    else if ($resultado === 0){
       $_SESSION['mensaje'] = "Ocurrió un error al actualizar la ruta. Por favor, inténtelo nuevamente.";
       $_SESSION['tipo_mensaje'] = 'error';
       $this->vista("admin/ruta/editar", ['ruta' => $ruta, 'sedes' => $this->sedes]);
@@ -100,5 +100,23 @@ class RutaController extends Controller{
       $_SESSION['tipo_mensaje'] = 'exito';
       $this->redirigir("area=admin&c=ruta&a=index");
     }
+  }
+
+  public function eliminar($id){
+    $model = new Ruta();
+    $resultado = $model->eliminarRuta($id);
+    if ($resultado === -1){
+      $_SESSION['mensaje'] = "No se puede eliminar una ruta que ya está inactiva.";
+      $_SESSION['tipo_mensaje'] = 'error';
+    }
+    else if ($resultado === false){
+      $_SESSION['mensaje'] = "Ocurrió un error al eliminar la ruta. Por favor, inténtelo nuevamente.";
+      $_SESSION['tipo_mensaje'] = 'error';
+    }
+    else{
+      $_SESSION['mensaje'] = "Ruta eliminada correctamente.";
+      $_SESSION['tipo_mensaje'] = 'exito';
+    }
+    $this->redirigir("area=admin&c=ruta&a=index");
   }
 }

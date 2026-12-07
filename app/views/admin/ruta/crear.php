@@ -15,9 +15,8 @@
                 <div class="form-grupo">
                     <label for="idSedeOrigen" class="form-etiqueta">Sede de Origen *</label>
                     <select id="idSedeOrigen" name="idSedeOrigen" class="form-control" required>
-                        <option value="">Seleccione sede de origen...</option>
                         <?php foreach($sedes as $sede): ?>
-                            <option value="<?= htmlspecialchars($sede['idSede']) ?>"> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
+                            <option value="<?= htmlspecialchars($sede['idSede']) ?>"><?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -25,7 +24,6 @@
                 <div class="form-grupo">
                     <label for="idSedeDestino" class="form-etiqueta">Sede de Destino *</label>
                     <select id="idSedeDestino" name="idSedeDestino" class="form-control" required>
-                        <option value="">Seleccione sede de destino...</option>
                         <?php foreach($sedes as $sede): ?>
                             <option value="<?= htmlspecialchars($sede['idSede']) ?>"><?= htmlspecialchars($sede['nombre']) ?> (<?= htmlspecialchars($sede['ciudad']) ?>)</option>
                         <?php endforeach; ?>

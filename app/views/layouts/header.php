@@ -43,10 +43,14 @@
                 <div class="alerta alerta-<?= htmlspecialchars($tipoMensaje) ?>">
                     <?= htmlspecialchars($_SESSION['mensaje']) ?>
                 </div>
-                <div class="alerta alerta-<?= htmlspecialchars($tipoMensaje) ?>">
-                    <?= htmlspecialchars($_SESSION['debug']) ?>
-                </div>
+                
                 <?php
                     unset($_SESSION['mensaje'], $_SESSION['tipo_mensaje']);
                 ?>
+            <?php endif; ?>
+            <?php if (isset($_SESSION['debug'])): ?>
+                <div class="alerta alerta-error">
+                    <strong>Debug:</strong> <?= htmlspecialchars($_SESSION['debug']) ?>
+                </div>
+                <?php unset($_SESSION['debug']); ?>
             <?php endif; ?>

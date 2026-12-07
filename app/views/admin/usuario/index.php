@@ -48,7 +48,11 @@
             <?php foreach($usuarios as $usuario): ?>
                 <tr>
                     <td><?= htmlspecialchars($usuario['idUsuario']) ?></td>
-                    <td><strong><?= empty($usuario['nombres']) ? $usuario['nombreUsuario'] : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno']) ?></strong></td>
+                    <td class="celda-truncada" title="<?= empty($usuario['nombres']) ? $usuario['nombreUsuario'] : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno']) ?>">
+                        <strong>
+                            <?= empty($usuario['nombres']) ? $usuario['nombreUsuario'] : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno']) ?>
+                        </strong>
+                    </td>
                     <td><?= !empty($usuario['dni']) ? htmlspecialchars($usuario['dni']) : '—' ?></td>
                     <td><?= !empty($usuario['email']) ? htmlspecialchars($usuario['email']) : '—' ?></td>
                     <td><?= !empty($usuario['telefono']) ? htmlspecialchars($usuario['telefono']) : '—' ?></td>
