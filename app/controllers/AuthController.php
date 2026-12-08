@@ -16,7 +16,7 @@ class AuthController extends Controller{
   private function inicioPorRol($idRol){
     return match((int)$idRol) {
       ROL_ADMIN_ID    => "area=admin&c=bus&a=index",
-      ROL_VENDEDOR_ID => "area=vendedor&c=cliente&a=index",
+      ROL_VENDEDOR_ID => "area=vendedor&c=ventas&a=buscar",
       default         => "area=cliente&c=viaje&a=index",
     };
   }
@@ -48,7 +48,7 @@ class AuthController extends Controller{
         $this->redirigir("area=admin&c=bus&a=index");
       }
       else if ($validado['idrol'] == ROL_VENDEDOR_ID){
-        $this->redirigir("area=vendedor&c=cliente&a=index");
+        $this->redirigir("area=vendedor&c=venta&a=buscar");
       }
       else if ($validado['idrol'] == ROL_CLIENTE_ID){
         $this->redirigir("area=cliente&c=viaje&a=index");

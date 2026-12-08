@@ -7,11 +7,13 @@ require_once __DIR__ . '/Conductor.php';
 class Viaje extends Model{
 
 
-  public function listarViajes(){
+  public function listarViajes($estado = null) {
     $sql = "SELECT v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
-      s.nombre as sedeOrigen, s1.nombre as sedeDestino,
+      s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.nombre as sedeDestino, s1.ciudad as ciudadDestino,
       c.nombres as nombreConductor, c.apPaterno as apellidoConductor,
-      b.placa as placaBus, b.tipo as tipoBus
+      b.placa as placaBus, b.tipo as tipoBus, b.capacidad as capacidad, 
+      COUNT(bo.idViaje) as asientosOcupados,
+      (b.capacidad - COUNT(bo.idViaje)) as asientosDisponibles
     FROM viaje v
     INNER JOIN ruta r
     ON v.idRuta = r.idRuta
@@ -22,9 +24,20 @@ class Viaje extends Model{
     INNER JOIN sede s1
     ON r.idSedeDestino = s1.idSede
     INNER JOIN conductor c
-    ON v.idConductor = c.idConductor;";
+    ON v.idConductor = c.idConductor
+    INNER JOIN boleto bo
+    ON v.idViaje = bo.idViaje";
+    if ($estado) {
+      $sql .= " WHERE v.estado = :estado AND v.fechaSalida >= NOW()";
+    }
+    $sql .= "GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
+      sedeOrigen, ciudadOrigen, sedeDestino, ciudadDestino,
+      nombreConductor, apellidoConductor,
+      placaBus, tipoBus, capacidad;";
     $stmt = $this->bd->prepare($sql);
-    $stmt->execute();
+    $stmt->execute([
+      ":estado" => $estado
+    ]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
@@ -195,6 +208,47 @@ class Viaje extends Model{
       $_SESSION['debug'] = $e->getMessage();
       return 0; // Error al actualizar el viaje
     }
+  }
+
+  public function buscarViaje($idOrigen, $idDestino, $fechaSalida) {
+    $sql = "SELECT v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
+            s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.ciudad as ciudadDestino, s1.nombre as sedeDestino,
+            b.placa as placaBus, b.tipo as tipoBus,
+            b.capacidad as capacidad,
+            COUNT(bo.idViaje) as asientosOcupados,
+            (b.capacidad - COUNT(bo.idViaje)) as asientosDisponibles
+            FROM viaje v
+            INNER JOIN ruta r ON v.idRuta = r.idRuta
+            INNER JOIN bus b ON v.idBus = b.idBus
+            INNER JOIN sede s ON r.idSedeOrigen = s.idSede
+            INNER JOIN sede s1 ON r.idSedeDestino = s1.idSede
+            INNER JOIN boleto bo ON v.idViaje = bo.idViaje
+            WHERE s.idSede = :origen AND s1.idSede = :destino AND v.estado = 'programado'";
+    
+    if ($fechaSalida != '') {
+        $sql .= " AND v.fechaSalida >= :fechaSalida";
+    }
+    else{
+      
+        $sql .= " AND v.fechaSalida >= NOW()";
+    }
+    $sql .= " GROUP BY v.idViaje,v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
+            sedeOrigen, sedeDestino,
+            placaBus, tipoBus, capacidad;";
+    $stmt = $this->bd->prepare($sql);
+    if ($fechaSalida != '') {
+      $stmt->execute([
+          ":origen" => $idOrigen,
+          ":destino" => $idDestino,
+          ":fechaSalida" => $fechaSalida
+      ]);
+    } else {
+      $stmt->execute([
+          ":origen" => $idOrigen,
+          ":destino" => $idDestino
+      ]);
+    }
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
   public function verificarEstadoBus($idBus) {
