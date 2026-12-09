@@ -114,7 +114,7 @@ class Bus extends Model{
     return $prepare->rowCount();
   }
 
-  public function obetenerAsientosPorBus($idBus){
+  public function obtenerAsientosPorBus($idBus){
     $prepare = $this->bd->prepare("SELECT numero FROM asiento WHERE idBus = :idBus");
     $prepare->execute([
       ":idBus" => $idBus

@@ -84,8 +84,8 @@
                     <td><strong>S/ <?= $viaje['precio'] ?></strong></td>
                     <td>
                         <div class="tabla-acciones">
-                            <a href="index.php?area=vendedor&c=venta&a=asientos&id=<?= $viaje['idViaje'] ?>" class="btn btn-primario btn-sm">
-                                <span class="material-symbols-outlined">seat_window</span>
+                            <a href="index.php?area=vendedor&c=venta&a=cliente&id=<?= $viaje['idViaje'] ?>" class="btn btn-primario btn-sm">
+                                <span class="material-symbols-outlined">sell</span>
                             </a>
                         </div>
                     </td>

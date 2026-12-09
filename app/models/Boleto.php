@@ -56,4 +56,20 @@ class Boleto extends Model{
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
+  public function obtenerBoletosPorViaje($idViaje){
+    $sql = "
+      SELECT bo.idBoleto, bo.codigo, bo.numeroAsiento, bo.precio as precioCobrado, bo.estado as estadoBoleto,
+             c.nombre as nombreCliente, c.apellido as apellidoCliente, c.documento as documentoCliente
+      FROM boleto bo
+      INNER JOIN usuario c
+      ON c.idUsuario = bo.idCliente
+      WHERE bo.idViaje = :idViaje
+    ";
+    $stmt = $this->bd->prepare($sql);
+    $stmt->execute([
+      ':idViaje' => $idViaje
+    ]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
 }

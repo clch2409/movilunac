@@ -315,7 +315,22 @@ class Viaje extends Model{
   }
 
   public function encontrarViajePorId($idViaje) {
-    $prepare = $this->bd->prepare("SELECT * FROM viaje WHERE idViaje = :idViaje");
+    $prepare = $this->bd->prepare("
+    SELECT v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
+            s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.ciudad as ciudadDestino, s1.nombre as sedeDestino,
+            b.placa as placaBus, b.tipo as tipoBus, b.idBus as idBus,
+            b.capacidad as capacidad,
+            COUNT(bo.idViaje) as asientosOcupados,
+            (b.capacidad - COUNT(bo.idViaje)) as asientosDisponibles
+            FROM viaje v
+            INNER JOIN ruta r ON v.idRuta = r.idRuta
+            INNER JOIN bus b ON v.idBus = b.idBus
+            INNER JOIN sede s ON r.idSedeOrigen = s.idSede
+            INNER JOIN sede s1 ON r.idSedeDestino = s1.idSede
+            INNER JOIN boleto bo ON v.idViaje = bo.idViaje
+            WHERE v.idViaje = :idViaje
+            GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
+            sedeOrigen, sedeDestino, placaBus, tipoBus, capacidad");
     $prepare->execute([
       ":idViaje" => $idViaje
     ]);

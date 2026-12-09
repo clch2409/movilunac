@@ -59,7 +59,7 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
     return $usuarioEncontrado;
   }
 
-  public function registrar($contrasena, $estado, $rol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $fechaContratacion, $idSede = null){
+  public function registrar($contrasena, $estado, $rol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $fechaContratacion = '', $idSede = null){
     $nombreUsuario = $this->generarNombreUsuario($nombres, $apPaterno);
     $idRol = match($rol){
       "admin" => ROL_ADMIN_ID,
@@ -174,7 +174,6 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
       return ($e->errorInfo[1] ?? 0) == 1062 ? -7 : 0;   // 1062 = valor duplicado (UNIQUE)
     }
   }
-
   public function obtenerUsuarioPorId($id){
     $prepare = $this->bd->prepare("SELECT u.idUsuario, u.nombreUsuario, u.estado,
        r.nombreRol,
@@ -333,7 +332,7 @@ WHERE u.idUsuario = :id");
       "vendedor" => "vendedor",
       default => throw new Exception("Tipo de usuario inválido")
     };
-    $prepare = $this->bd->prepare("SELECT * FROM $tabla WHERE dni = :dni INNER JOIN usuario u ON u.idUsuario = $tabla.idUsuario");
+    $prepare = $this->bd->prepare("SELECT * FROM $tabla INNER JOIN usuario u ON u.idUsuario = $tabla.idUsuario WHERE dni = :dni");
     $prepare->execute([
       "dni" => $dni
     ]);

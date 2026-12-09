@@ -25,7 +25,7 @@ class BusController extends Controller{
   public function detalle($id){
     $busModel = new Bus();
     $bus = $busModel->encontrarBusPorId($id);
-    $asientos = $busModel->obetenerAsientosPorBus($id);
+    $asientos = $busModel->obtenerAsientosPorBus($id);
     $this->vista('admin/bus/detalle', ['bus' => $bus, 'asientos' => $asientos]);
   }
 
