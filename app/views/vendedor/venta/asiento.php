@@ -3,7 +3,7 @@
         <h1>Selección de Asiento</h1>
         <p style="color: var(--color-texto-suave); margin-bottom: 0;">Paso 3 de 4 &middot; Haga clic en un asiento disponible para asignarlo al pasajero</p>
     </div>
-    <a href="index.php?area=vendedor&c=venta&a=cliente&id=1" class="btn btn-borde">&larr; Volver a cliente</a>
+    <a href="index.php?area=vendedor&c=venta&a=documento&id=<?= (int)$viajeEncontrado['idViaje'] ?>&documento=<?= urlencode($clienteEncontrado['dni']) ?>" class="btn btn-borde">&larr; Volver a cliente</a>
 </div>
 
 <div class="grilla-detalle-sede">
@@ -11,21 +11,21 @@
         <div class="tarjeta" style="border-top: 3px solid var(--color-primario);">
             <div class="tarjeta-cabecera">
                 <h3>Resumen de la Venta</h3>
-                <span class="badge badge-info">Viaje #<?= $viajeEncontrado['idViaje'] ?></span>
+                <span class="badge badge-info">Viaje #<?= (int)$viajeEncontrado['idViaje'] ?></span>
             </div>
             <div class="tarjeta-cuerpo">
                 <ul class="lista-detalle">
                     <li class="lista-detalle-item">
                         <span class="lista-detalle-clave">Pasajero</span>
-                        <span class="lista-detalle-valor"><?= $clienteEncontrado['nombres'] ?> <?= $clienteEncontrado['apPaterno'] ?> <?= $clienteEncontrado['apMaterno'] ?></span>
+                        <span class="lista-detalle-valor"><?= htmlspecialchars($clienteEncontrado['nombres'] . ' ' . $clienteEncontrado['apPaterno'] . ' ' . ($clienteEncontrado['apMaterno'] ?? '')) ?></span>
                     </li>
                     <li class="lista-detalle-item">
                         <span class="lista-detalle-clave">Documento</span>
-                        <span class="lista-detalle-valor"><?= $clienteEncontrado['dni'] ?></span>
+                        <span class="lista-detalle-valor"><?= htmlspecialchars($clienteEncontrado['dni']) ?></span>
                     </li>
                     <li class="lista-detalle-item">
                         <span class="lista-detalle-clave">Ruta</span>
-                        <span class="lista-detalle-valor"><?= $viajeEncontrado['ciudadOrigen'] ?> &rarr; <?= $viajeEncontrado['ciudadDestino'] ?></span>
+                        <span class="lista-detalle-valor"><?= htmlspecialchars($viajeEncontrado['ciudadOrigen']) ?> &rarr; <?= htmlspecialchars($viajeEncontrado['ciudadDestino']) ?></span>
                     </li>
                     <li class="lista-detalle-item">
                         <span class="lista-detalle-clave">Salida</span>
@@ -33,7 +33,7 @@
                     </li>
                     <li class="lista-detalle-item">
                         <span class="lista-detalle-clave">Bus / Servicio</span>
-                        <span class="lista-detalle-valor"><?= $viajeEncontrado['placaBus'] ?> / <?= $viajeEncontrado['tipoBus'] ?></span>
+                        <span class="lista-detalle-valor"><?= htmlspecialchars($viajeEncontrado['placaBus']) ?> (<?= htmlspecialchars(ucfirst($viajeEncontrado['tipoBus'])) ?>)</span>
                     </li>
                     <li class="lista-detalle-item">
                         <span class="lista-detalle-clave">Asiento Elegido</span>
@@ -41,16 +41,17 @@
                     </li>
                     <li class="lista-detalle-item">
                         <span class="lista-detalle-clave">Total a Pagar</span>
-                        <span class="lista-detalle-valor" style="font-size: 1.1rem; color: var(--color-primario);">S/ 75.00</span>
+                        <span class="lista-detalle-valor" style="font-size: 1.1rem; color: var(--color-primario);">S/ <?= number_format((float)$viajeEncontrado['precio'], 2) ?></span>
                     </li>
                 </ul>
             </div>
 
             <form action="index.php?area=vendedor&c=venta&a=pago" method="POST">
-                <input type="hidden" name="viaje_id" value="1">
-                <input type="hidden" name="cliente_id" value="3">
-                <input type="hidden" name="cliente_documento" value="41239876">
+                <input type="hidden" name="viaje_id" value="<?= (int)$viajeEncontrado['idViaje'] ?>">
+                <input type="hidden" name="cliente_id" value="<?= (int)$clienteEncontrado['idcliente'] ?>">
+                <input type="hidden" name="cliente_documento" value="<?= htmlspecialchars($clienteEncontrado['dni']) ?>">
                 <input type="hidden" id="asiento_id" name="asiento_id" value="">
+                <input type="hidden" id="asiento_numero" name="asiento_numero" value="">
 
                 <div class="tarjeta-pie">
                     <button type="submit" id="btn-continuar-pago" class="btn btn-primario" style="width: 100%;" disabled>
@@ -63,7 +64,7 @@
 
     <div class="tarjeta">
         <div class="tarjeta-cabecera">
-            <h3>Croquis del Bus</h3>
+            <h3>Croquis del Bus (<?= (int)$viajeEncontrado['asientosDisponibles'] ?> libres)</h3>
             <div class="bus-leyenda">
                 <span class="bus-leyenda-item">
                     <span class="bus-leyenda-color" style="background-color: var(--color-exito-fondo); border-color: var(--color-exito);"></span> Libre
@@ -84,29 +85,31 @@
                 </div>
 
                 <div class="bus-grilla-asientos" id="cuadricula-asientos">
-                    <button type="button" class="asiento-item asiento-libre" data-id="1" data-numero="01">01</button>
-                    <button type="button" class="asiento-item asiento-ocupado" disabled>02</button>
-                    <div class="bus-pasillo"></div>
-                    <button type="button" class="asiento-item asiento-libre" data-id="3" data-numero="03">03</button>
-                    <button type="button" class="asiento-item asiento-libre" data-id="4" data-numero="04">04</button>
+                    <?php foreach ($asientosBus as $indice => $asiento): ?>
+                        <?php
+                            $numero = (int)$asiento['numero'];
+                            $numeroFormateado = str_pad((string)$numero, 2, '0', STR_PAD_LEFT);
+                            $estaOcupado = in_array($numero, $boletosOcupados, true);
+                        ?>
+                        <?php if ($estaOcupado): ?>
+                            <button type="button" class="asiento-item asiento-ocupado" disabled title="Asiento ocupado">
+                                <?= $numeroFormateado ?>
+                            </button>
+                        <?php else: ?>
+                            <button
+                                type="button"
+                                class="asiento-item asiento-libre"
+                                data-id="<?= (int)$asiento['idAsiento'] ?>"
+                                data-numero="<?= $numeroFormateado ?>"
+                            >
+                                <?= $numeroFormateado ?>
+                            </button>
+                        <?php endif; ?>
 
-                    <button type="button" class="asiento-item asiento-ocupado" disabled>05</button>
-                    <button type="button" class="asiento-item asiento-ocupado" disabled>06</button>
-                    <div class="bus-pasillo"></div>
-                    <button type="button" class="asiento-item asiento-libre" data-id="7" data-numero="07">07</button>
-                    <button type="button" class="asiento-item asiento-libre" data-id="8" data-numero="08">08</button>
-
-                    <button type="button" class="asiento-item asiento-libre" data-id="9" data-numero="09">09</button>
-                    <button type="button" class="asiento-item asiento-libre" data-id="10" data-numero="10">10</button>
-                    <div class="bus-pasillo"></div>
-                    <button type="button" class="asiento-item asiento-libre" data-id="11" data-numero="11">11</button>
-                    <button type="button" class="asiento-item asiento-ocupado" disabled>12</button>
-
-                    <button type="button" class="asiento-item asiento-libre" data-id="13" data-numero="13">13</button>
-                    <button type="button" class="asiento-item asiento-libre" data-id="14" data-numero="14">14</button>
-                    <div class="bus-pasillo"></div>
-                    <button type="button" class="asiento-item asiento-libre" data-id="15" data-numero="15">15</button>
-                    <button type="button" class="asiento-item asiento-libre" data-id="16" data-numero="16">16</button>
+                        <?php if (($indice + 1) % 4 === 2): ?>
+                            <div class="bus-pasillo"></div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>

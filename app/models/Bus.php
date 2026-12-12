@@ -115,12 +115,11 @@ class Bus extends Model{
   }
 
   public function obtenerAsientosPorBus($idBus){
-    $prepare = $this->bd->prepare("SELECT numero FROM asiento WHERE idBus = :idBus");
+    $prepare = $this->bd->prepare("SELECT idAsiento, numero FROM asiento WHERE idBus = :idBus ORDER BY numero ASC");
     $prepare->execute([
       ":idBus" => $idBus
     ]);
-    $asientos = $prepare->fetchAll(PDO::FETCH_ASSOC);
-    return $asientos;
+    return $prepare->fetchAll(PDO::FETCH_ASSOC);
   }
 
 }

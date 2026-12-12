@@ -12,32 +12,29 @@ class Viaje extends Model{
       s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.nombre as sedeDestino, s1.ciudad as ciudadDestino,
       c.nombres as nombreConductor, c.apPaterno as apellidoConductor,
       b.placa as placaBus, b.tipo as tipoBus, b.capacidad as capacidad, 
-      COUNT(bo.idViaje) as asientosOcupados,
-      (b.capacidad - COUNT(bo.idViaje)) as asientosDisponibles
+      COUNT(bo.idBoleto) as asientosOcupados,
+      (b.capacidad - COUNT(bo.idBoleto)) as asientosDisponibles
     FROM viaje v
-    INNER JOIN ruta r
-    ON v.idRuta = r.idRuta
-    INNER JOIN bus b
-    ON v.idBus = b.idBus
-    INNER JOIN sede s
-    ON r.idSedeOrigen = s.idSede
-    INNER JOIN sede s1
-    ON r.idSedeDestino = s1.idSede
-    INNER JOIN conductor c
-    ON v.idConductor = c.idConductor
-    INNER JOIN boleto bo
-    ON v.idViaje = bo.idViaje";
+    INNER JOIN ruta r ON v.idRuta = r.idRuta
+    INNER JOIN bus b ON v.idBus = b.idBus
+    INNER JOIN sede s ON r.idSedeOrigen = s.idSede
+    INNER JOIN sede s1 ON r.idSedeDestino = s1.idSede
+    INNER JOIN conductor c ON v.idConductor = c.idConductor
+    LEFT JOIN boleto bo ON v.idViaje = bo.idViaje AND bo.estado = 'vendido'";
+    
+    $params = [];
     if ($estado) {
       $sql .= " WHERE v.estado = :estado AND v.fechaSalida >= NOW()";
+      $params[':estado'] = $estado;
     }
-    $sql .= "GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
+    $sql .= " GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
       sedeOrigen, ciudadOrigen, sedeDestino, ciudadDestino,
       nombreConductor, apellidoConductor,
-      placaBus, tipoBus, capacidad;";
+      placaBus, tipoBus, capacidad
+      ORDER BY v.fechaSalida ASC;";
+      
     $stmt = $this->bd->prepare($sql);
-    $stmt->execute([
-      ":estado" => $estado
-    ]);
+    $stmt->execute($params);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
@@ -215,39 +212,35 @@ class Viaje extends Model{
             s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.ciudad as ciudadDestino, s1.nombre as sedeDestino,
             b.placa as placaBus, b.tipo as tipoBus,
             b.capacidad as capacidad,
-            COUNT(bo.idViaje) as asientosOcupados,
-            (b.capacidad - COUNT(bo.idViaje)) as asientosDisponibles
+            COUNT(bo.idBoleto) as asientosOcupados,
+            (b.capacidad - COUNT(bo.idBoleto)) as asientosDisponibles
             FROM viaje v
             INNER JOIN ruta r ON v.idRuta = r.idRuta
             INNER JOIN bus b ON v.idBus = b.idBus
             INNER JOIN sede s ON r.idSedeOrigen = s.idSede
             INNER JOIN sede s1 ON r.idSedeDestino = s1.idSede
-            INNER JOIN boleto bo ON v.idViaje = bo.idViaje
+            LEFT JOIN boleto bo ON v.idViaje = bo.idViaje AND bo.estado = 'vendido'
             WHERE s.idSede = :origen AND s1.idSede = :destino AND v.estado = 'programado'";
     
-    if ($fechaSalida != '') {
-        $sql .= " AND v.fechaSalida >= :fechaSalida";
-    }
-    else{
-      
-        $sql .= " AND v.fechaSalida >= NOW()";
-    }
-    $sql .= " GROUP BY v.idViaje,v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
-            sedeOrigen, sedeDestino,
-            placaBus, tipoBus, capacidad;";
-    $stmt = $this->bd->prepare($sql);
-    if ($fechaSalida != '') {
-      $stmt->execute([
-          ":origen" => $idOrigen,
-          ":destino" => $idDestino,
-          ":fechaSalida" => $fechaSalida
-      ]);
+    $params = [
+      ":origen" => $idOrigen,
+      ":destino" => $idDestino
+    ];
+
+    if (!empty($fechaSalida)) {
+      $sql .= " AND DATE(v.fechaSalida) = :fechaSalida AND v.fechaSalida >= NOW()";
+      $params[":fechaSalida"] = $fechaSalida;
     } else {
-      $stmt->execute([
-          ":origen" => $idOrigen,
-          ":destino" => $idDestino
-      ]);
+      $sql .= " AND v.fechaSalida >= NOW()";
     }
+
+    $sql .= " GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
+            sedeOrigen, ciudadOrigen, sedeDestino, ciudadDestino,
+            placaBus, tipoBus, capacidad
+            ORDER BY v.fechaSalida ASC;";
+
+    $stmt = $this->bd->prepare($sql);
+    $stmt->execute($params);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
@@ -316,24 +309,41 @@ class Viaje extends Model{
 
   public function encontrarViajePorId($idViaje) {
     $prepare = $this->bd->prepare("
-    SELECT v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
-            s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.ciudad as ciudadDestino, s1.nombre as sedeDestino,
-            b.placa as placaBus, b.tipo as tipoBus, b.idBus as idBus,
-            b.capacidad as capacidad,
-            COUNT(bo.idViaje) as asientosOcupados,
-            (b.capacidad - COUNT(bo.idViaje)) as asientosDisponibles
-            FROM viaje v
-            INNER JOIN ruta r ON v.idRuta = r.idRuta
-            INNER JOIN bus b ON v.idBus = b.idBus
-            INNER JOIN sede s ON r.idSedeOrigen = s.idSede
-            INNER JOIN sede s1 ON r.idSedeDestino = s1.idSede
-            INNER JOIN boleto bo ON v.idViaje = bo.idViaje
-            WHERE v.idViaje = :idViaje
-            GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio,
-            sedeOrigen, sedeDestino, placaBus, tipoBus, capacidad");
+      SELECT v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
+             s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.ciudad as ciudadDestino, s1.nombre as sedeDestino,
+             b.placa as placaBus, b.tipo as tipoBus, b.idBus as idBus,
+             b.capacidad as capacidad,
+             COUNT(bo.idBoleto) as asientosOcupados,
+             (b.capacidad - COUNT(bo.idBoleto)) as asientosDisponibles
+      FROM viaje v
+      INNER JOIN ruta r ON v.idRuta = r.idRuta
+      INNER JOIN bus b ON v.idBus = b.idBus
+      INNER JOIN sede s ON r.idSedeOrigen = s.idSede
+      INNER JOIN sede s1 ON r.idSedeDestino = s1.idSede
+      LEFT JOIN boleto bo ON v.idViaje = bo.idViaje AND bo.estado = 'vendido'
+      WHERE v.idViaje = :idViaje
+      GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
+               sedeOrigen, ciudadOrigen, sedeDestino, ciudadDestino, placaBus, tipoBus, idBus, capacidad");
     $prepare->execute([
       ":idViaje" => $idViaje
     ]);
     return $prepare->fetch(PDO::FETCH_ASSOC);
+  }
+
+  public function obtenerBoletosPorViaje($idViaje){
+    $sql = "
+      SELECT bo.idBoleto, bo.codigo, bo.idAsiento, bo.numeroAsiento, bo.precio as precioCobrado, bo.estado as estadoBoleto,
+             c.nombres as nombreCliente, c.apPaterno as apellidoCliente, c.dni as documentoCliente
+      FROM boleto bo
+      INNER JOIN cliente c
+      ON c.idcliente = bo.idCliente
+      WHERE bo.idViaje = :idViaje
+      AND bo.estado = 'vendido'
+    ";
+    $stmt = $this->bd->prepare($sql);
+    $stmt->execute([
+      ':idViaje' => $idViaje
+    ]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 }

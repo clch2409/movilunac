@@ -11,7 +11,7 @@
             <span class="badge badge-info" style="margin-bottom: 4px;">Próximo Viaje</span>
             <h3><?=$viajeProximo['ciudadOrigen'] ?> (<?=$viajeProximo['sedeOrigen'] ?>) &rarr; <?= $viajeProximo['ciudadDestino'] ?> (<?= $viajeProximo['sedeDestino'] ?>)</h3>
         </div>
-        <a href="index.php?area=cliente&c=viaje&a=detalle&id=8" class="btn btn-primario btn-sm">Ver Detalle y Mapa</a>
+        <a href="index.php?area=cliente&c=viaje&a=detalle&id=<?= $viajeProximo['idBoleto'] ?>" class="btn btn-primario btn-sm">Ver Detalle y Mapa</a>
     </div>
     <div class="tarjeta-cuerpo">
         <div class="grilla-4">

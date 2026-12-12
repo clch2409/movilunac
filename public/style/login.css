@@ -17,7 +17,7 @@
 }
 
 .login-cabecera {
-  background-color: var(--color-fondo-oscuro);
+  background-color: var(--color-blanco);
   color: var(--color-blanco);
   padding: var(--espacio-xl) var(--espacio-lg);
   text-align: center;

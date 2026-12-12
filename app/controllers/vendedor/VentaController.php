@@ -153,32 +153,52 @@ class VentaController extends Controller {
   }
 
   public function asiento(){
-    if ($_SERVER['REQUEST_METHOD'] == 'GET') {
-      $idViaje = $_GET['id'] ?? null;
-      $documento = urldecode($_GET['doc']) ?? null;
-
-      if (!$idViaje || !$documento) {
-        $_SESSION['mensaje'] = "No se pudo identificar el viaje o el cliente. Seleccione nuevamente el viaje para continuar con la venta.";
-        $_SESSION['tipo_mensaje'] = 'error';
-        $this->redirigir("area=vendedor&c=venta&a=buscar");
-      }
-
-      $viajeEncontrado = $this->viaje->encontrarViajePorId($idViaje);
-      $clienteEncontrado = $this->usuario->buscarUsuarioPorDni($documento, 'cliente');
-
-      $boletos = $this->boleto->obtenerBoletosPorViaje($idViaje);
-      $boletosOcupados = array_map(function($boleto) {
-        return $boleto['numeroAsiento'];
-      }, $boletos);
-      $asientosBus = $this->bus->obtenerAsientosPorBus($viajeEncontrado['idBus']);
-
-      if (!$viajeEncontrado || !$clienteEncontrado) {
-        $_SESSION['mensaje'] = "No se pudo encontrar el viaje o el cliente. Por favor, inténtelo nuevamente.";
-        $_SESSION['tipo_mensaje'] = 'error';
-        $this->redirigir("area=vendedor&c=venta&a=buscar");
-      }
-
-      $this->vista('vendedor/venta/asiento', ['viajeEncontrado' => $viajeEncontrado, 'clienteEncontrado' => $clienteEncontrado, 'boletosOcupados' => $boletosOcupados, 'asientosBus' => $asientosBus, "scriptsExtra" => ["estadoAsiento"]]);
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
     }
+
+    $idViaje = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+    $documento = trim(urldecode($_GET['doc'] ?? ''));
+
+    if (!$idViaje || $idViaje < 1 || empty($documento)) {
+      $_SESSION['mensaje'] = "No se pudo identificar el viaje o el cliente. Seleccione nuevamente el viaje para continuar con la venta.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
+
+    $viajeEncontrado = $this->viaje->encontrarViajePorId($idViaje);
+    if (!$viajeEncontrado || $viajeEncontrado['estado'] !== 'programado') {
+      $_SESSION['mensaje'] = "El viaje seleccionado no existe o ya no se encuentra programado.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
+
+    if ((int)$viajeEncontrado['asientosDisponibles'] <= 0) {
+      $_SESSION['mensaje'] = "Este viaje ya no cuenta con asientos disponibles.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
+
+    $clienteEncontrado = $this->usuario->buscarUsuarioPorDni($documento, 'cliente');
+    if (!$clienteEncontrado) {
+      $_SESSION['mensaje'] = "No se encontró el cliente especificado.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir("area=vendedor&c=venta&a=cliente&id=$idViaje");
+    }
+
+    $boletos = $this->boleto->obtenerBoletosPorViaje($idViaje);
+    $boletosOcupados = array_map(function($boleto) {
+      return (int)$boleto['numeroAsiento'];
+    }, $boletos);
+
+    $asientosBus = $this->bus->obtenerAsientosPorBus($viajeEncontrado['idBus']);
+
+    $this->vista('vendedor/venta/asiento', [
+      'viajeEncontrado' => $viajeEncontrado,
+      'clienteEncontrado' => $clienteEncontrado,
+      'boletosOcupados' => $boletosOcupados,
+      'asientosBus' => $asientosBus,
+      'scriptsExtra' => ['estadoAsiento']
+    ]);
   }
 }
