@@ -28,6 +28,7 @@ class RutaController extends Controller{
   }
 
   public function guardar(){
+    $this->soloPost("area=admin&c=ruta&a=index");
     $model = new Ruta();
     $resultado = $model->guardarRuta(
       $_POST['idSedeOrigen'],
@@ -74,6 +75,7 @@ class RutaController extends Controller{
   }
 
   public function actualizar($id){
+    $this->soloPost("area=admin&c=ruta&a=index");
     $model = new Ruta();
     $resultado = $model->actualizarRuta(
       $id,
@@ -103,6 +105,7 @@ class RutaController extends Controller{
   }
 
   public function eliminar($id){
+    $this->soloPost("area=admin&c=ruta&a=index");
     $model = new Ruta();
     $resultado = $model->eliminarRuta($id);
     if ($resultado === -1){

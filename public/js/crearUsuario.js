@@ -27,7 +27,7 @@ function verificarSeleccionRol() {
   } else {
     sedeForm.classList.remove("invisible");
     formGroupFecha.classList.remove("invisible");
-    pickerFechaContratacion = true;
+    pickerFechaContratacion.required = true;
     sedeSelect.required = true;
   }
 }

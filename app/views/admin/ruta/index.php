@@ -40,9 +40,7 @@
                     <a href="index.php?area=admin&c=ruta&a=editar&id=<?= $ruta['idRuta'] ?>" class="btn btn-secundario">
                       <span class="material-symbols-outlined">edit</span>
                     </a>
-                    <a href="index.php?area=admin&c=ruta&a=eliminar&id=<?= $ruta['idRuta'] ?>" class="btn btn-peligro" onclick="return confirm('¿Está seguro de eliminar esta ruta?')">
-                      <span class="material-symbols-outlined">delete</span>
-                    </a>
+                    <form action="index.php?area=admin&c=ruta&a=eliminar&id=<?= $ruta['idRuta'] ?>" method="POST" style="display:inline" onsubmit="return confirm('¿Está seguro de eliminar esta ruta?')"><button type="submit" class="btn btn-peligro"><span class="material-symbols-outlined">delete</span></button></form>
                 </td>
             <?php endforeach; ?>
         </tbody>

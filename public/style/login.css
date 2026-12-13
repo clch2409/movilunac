@@ -105,3 +105,9 @@
     padding: var(--espacio-lg) var(--espacio-md);
   }
 }
+
+@media (max-width: 640px) {
+  .login-contenedor { align-items: flex-start; min-height: auto; padding-top: var(--espacio-lg); }
+  .login-input { font-size: 16px; min-height: 44px; }
+  .login-boton { min-height: 46px; }
+}

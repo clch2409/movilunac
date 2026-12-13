@@ -48,9 +48,9 @@
             <?php foreach($usuarios as $usuario): ?>
                 <tr>
                     <td><?= htmlspecialchars($usuario['idUsuario']) ?></td>
-                    <td class="celda-truncada" title="<?= empty($usuario['nombres']) ? $usuario['nombreUsuario'] : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno']) ?>">
+                    <td class="celda-truncada" title="<?= empty($usuario['nombres']) ? htmlspecialchars($usuario['nombreUsuario']) : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno'] ?? '') ?>">
                         <strong>
-                            <?= empty($usuario['nombres']) ? $usuario['nombreUsuario'] : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno']) ?>
+                            <?= empty($usuario['nombres']) ? htmlspecialchars($usuario['nombreUsuario']) : htmlspecialchars($usuario['nombres']) . ' ' . htmlspecialchars($usuario['apPaterno']) . ' ' . htmlspecialchars($usuario['apMaterno'] ?? '') ?>
                         </strong>
                     </td>
                     <td><?= !empty($usuario['dni']) ? htmlspecialchars($usuario['dni']) : '—' ?></td>

@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__.'/../../core/Controller.php';
 require_once __DIR__.'/../../models/Sede.php';
 require_once __DIR__.'/../../actions/LimpiarDatos.php';
 
@@ -20,6 +21,7 @@ public function __construct()
   }
 
   public function guardar(){
+    $this->soloPost("area=admin&c=sede&a=index");
     $nombre = limpiarDatos($_POST['nombre']);
     $ciudad = limpiarDatos($_POST['ciudad']);
     $direccion = limpiarDatos($_POST['direccion']);
@@ -71,6 +73,7 @@ public function __construct()
   }
 
   public function actualizar($id){
+    $this->soloPost("area=admin&c=sede&a=index");
     $nombre = limpiarDatos($_POST['nombre']);
     $ciudad = limpiarDatos($_POST['ciudad']);
     $direccion = limpiarDatos($_POST['direccion']);
@@ -108,6 +111,7 @@ public function __construct()
   }
 
   public function eliminar($id){
+    $this->soloPost("area=admin&c=sede&a=index");
     $model = new Sede();
     $resultado = $model->eliminar($id);
 

@@ -21,7 +21,7 @@
                         class="form-control"
                         placeholder="Ej. Terminal Plaza Norte"
                         maxlength="100"
-                        value="<?= $sedeEncontrada['nombre'] ?>"
+                        value="<?= htmlspecialchars((string)$sedeEncontrada['nombre']) ?>"
                         required
                     >
                 </div>
@@ -35,7 +35,7 @@
                         class="form-control"
                         placeholder="Ej. Lima"
                         maxlength="80"
-                        value="<?= $sedeEncontrada['ciudad'] ?>"
+                        value="<?= htmlspecialchars((string)$sedeEncontrada['ciudad']) ?>"
                         required
                     >
                 </div>
@@ -51,7 +51,7 @@
                         class="form-control"
                         placeholder="Ej. Av. Túpac Amaru 6899"
                         maxlength="150"
-                        value="<?= $sedeEncontrada['direccion'] ?>"
+                        value="<?= htmlspecialchars((string)$sedeEncontrada['direccion']) ?>"
                     >
                 </div>
 
@@ -64,7 +64,7 @@
                         class="form-control"
                         placeholder="Ej. 01-614-2000"
                         maxlength="20"
-                        value="<?= $sedeEncontrada['telefono'] ?>"
+                        value="<?= htmlspecialchars((string)$sedeEncontrada['telefono']) ?>"
                     >
                 </div>
             </div>
@@ -81,7 +81,7 @@
                         min="-90"
                         max="90"
                         placeholder="Ej. -12.0069440"
-                        value="<?= $sedeEncontrada['latitud'] ?>"
+                        value="<?= htmlspecialchars((string)$sedeEncontrada['latitud']) ?>"
                         required
                     >
                     <span class="form-ayuda">Valor decimal entre -90 y 90</span>
@@ -98,7 +98,7 @@
                         min="-180"
                         max="180"
                         placeholder="Ej. -77.0588890"
-                        value="<?= $sedeEncontrada['longitud'] ?>"
+                        value="<?= htmlspecialchars((string)$sedeEncontrada['longitud']) ?>"
                         required
                     >
                     <span class="form-ayuda">Valor decimal entre -180 y 180</span>

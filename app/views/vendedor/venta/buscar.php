@@ -13,18 +13,18 @@
 
     <div class="form-grupo">
         <label for="origen" class="form-etiqueta">Sede de Origen</label>
-        <select id="origen" name="origen" class="form-control">
+        <select id="origen" name="origen" class="form-control"><?php $campo = 'origen'; ?>
             <?php foreach($sedes as $sede): ?>
-                <option value="<?= $sede['idSede'] ?>"><?= htmlspecialchars($sede['nombre']) . ' - ' . htmlspecialchars($sede['ciudad']) ?></option>
+                <option value="<?= (int)$sede['idSede'] ?>" <?= (($_GET[$campo] ?? '') == $sede['idSede']) ? 'selected' : '' ?>><?= htmlspecialchars($sede['nombre']) . ' - ' . htmlspecialchars($sede['ciudad']) ?></option>
             <?php endforeach; ?>
         </select>
     </div>
 
     <div class="form-grupo">
         <label for="destino" class="form-etiqueta">Sede de Destino</label>
-        <select id="destino" name="destino" class="form-control">
+        <select id="destino" name="destino" class="form-control"><?php $campo = 'destino'; ?>
             <?php foreach($sedes as $sede): ?>
-                <option value="<?= $sede['idSede'] ?>"><?= htmlspecialchars($sede['nombre']) . ' - ' . htmlspecialchars($sede['ciudad']) ?></option>
+                <option value="<?= (int)$sede['idSede'] ?>" <?= (($_GET[$campo] ?? '') == $sede['idSede']) ? 'selected' : '' ?>><?= htmlspecialchars($sede['nombre']) . ' - ' . htmlspecialchars($sede['ciudad']) ?></option>
             <?php endforeach; ?>
         </select>
     </div>
@@ -36,6 +36,7 @@
             id="fecha"
             name="fecha"
             class="form-control"
+            value="<?= htmlspecialchars($_GET['fecha'] ?? '') ?>"
         >
     </div>
 
@@ -67,40 +68,36 @@
                     <td>
                         <strong><?= htmlspecialchars($viaje['sedeOrigen']) ?></strong> (<?= htmlspecialchars($viaje['ciudadOrigen']) ?>) &rarr; <strong><?= htmlspecialchars($viaje['sedeDestino']) ?></strong> (<?= htmlspecialchars($viaje['ciudadDestino']) ?>)
                     </td>
-                    <td><?= date("d/m/Y h:i A", htmlspecialchars(strtotime($viaje['fechaSalida']))) ?></td>
-                    <td><?= date("d/m/Y h:i A", htmlspecialchars(strtotime($viaje['fechaLlegadaEstimada']))) ?></td>
+                    <td><?= date("d/m/Y h:i A", strtotime($viaje['fechaSalida'])) ?></td>
+                    <td><?= date("d/m/Y h:i A", strtotime($viaje['fechaLlegadaEstimada'])) ?></td>
                     <td>
-                        <strong><?= $viaje['placaBus'] ?></strong> <span class="badge badge-info"><?= $viaje['tipoBus'] ?></span>
+                        <strong><?= htmlspecialchars($viaje['placaBus']) ?></strong> <span class="badge badge-info"><?= htmlspecialchars($viaje['tipoBus']) ?></span>
                     </td>
                     <td>
-                        <span class="badge badge-advertencia"><?= $viaje['capacidad'] ?></span>
+                        <span class="badge badge-advertencia"><?= htmlspecialchars((string)$viaje['capacidad']) ?></span>
                     </td>
                     <td>
-                        <span class="badge badge-error"><?= $viaje['asientosOcupados'] ?> ocupados</span>
+                        <span class="badge badge-error"><?= htmlspecialchars((string)$viaje['asientosOcupados']) ?> ocupados</span>
                     </td>
                     <td>
-                        <span class="badge badge-exito"><?= $viaje['asientosDisponibles'] ?> libres</span>
+                        <span class="badge badge-exito"><?= htmlspecialchars((string)$viaje['asientosDisponibles']) ?> libres</span>
                     </td>
-                    <td><strong>S/ <?= $viaje['precio'] ?></strong></td>
+                    <td><strong>S/ <?= number_format((float)$viaje['precio'], 2) ?></strong></td>
                     <td>
                         <div class="tabla-acciones">
                             <a href="index.php?area=vendedor&c=venta&a=cliente&id=<?= $viaje['idViaje'] ?>" class="btn btn-primario btn-sm">
-                                <span class="material-symbols-outlined">sell</span>
+                                <span class="material-symbols-outlined">sell</span> Vender
                             </a>
                         </div>
                     </td>
                 </tr>
               <?php endforeach; ?>
             <?php else: ?>
-                <tr>
-                    <div class="tarjeta">
-                      <div class="tarjeta-cuerpo" style="text-align: center; padding: var(--espacio-xl);">
-                          <h3 style="margin-bottom: var(--espacio-xs);">No hay viajes</h3>
-                          <p style="color: var(--color-texto-suave); margin-bottom: var(--espacio-md);">No se encontraron salidas programadas con los filtros seleccionados.</p>
-                          <a href="index.php?area=vendedor&c=venta&a=buscar" class="btn btn-borde">Ver todos los viajes próximos</a>
-                      </div>
-                  </div>
-                </tr>
+                <tr><td colspan="9" class="estado-vacio">
+                    <h3>No hay viajes</h3>
+                    <p class="texto-suave">No se encontraron salidas programadas con los filtros seleccionados.</p>
+                    <a href="index.php?area=vendedor&c=venta&a=buscar" class="btn btn-borde">Ver todos los viajes próximos</a>
+                </td></tr>
             <?php endif; ?>
         </tbody>
     </table>

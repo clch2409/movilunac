@@ -1,12 +1,11 @@
 <?php
 
 require __DIR__ . '/../models/Usuario.php';
-require __DIR__ . '/../actions/LimpiarDatos.php';
 
 class AuthController extends Controller{
 
-
   public function login(){
+    // Si ya inició sesión no se vuelve a mostrar el login (evita ver el navbar en esta pantalla)
     if (isset($_SESSION['idUsuario'], $_SESSION['idrol'])) {
       $this->redirigir($this->inicioPorRol($_SESSION['idrol']));
     }
@@ -15,58 +14,57 @@ class AuthController extends Controller{
 
   private function inicioPorRol($idRol){
     return match((int)$idRol) {
-      ROL_ADMIN_ID    => "area=admin&c=bus&a=index",
-      ROL_VENDEDOR_ID => "area=vendedor&c=ventas&a=buscar",
-      default         => "area=cliente&c=viaje&a=index",
+      ROL_ADMIN_ID    => "area=admin&c=dashboard&a=index",
+      ROL_VENDEDOR_ID => "area=vendedor&c=inicio&a=index",
+      default         => "area=cliente&c=inicio&a=index",
     };
   }
 
   public function logout(){
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+      $p = session_get_cookie_params();
+      setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+    }
     session_destroy();
+    session_start();
     $this->redirigir("c=auth&a=login");
   }
 
   public function validar(){
-    $model = new Usuario();
-    $usuario = limpiarDatos($_POST['nombreUsuario']);
-    $contrasena = limpiarDatos($_POST['contrasena']);
-    
-    if (empty($usuario) || empty($contrasena)){
-      $mensaje = "Todos los campos son obligatorios";
-      $_SESSION['mensaje_error'] = $mensaje;
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
       $this->redirigir("c=auth&a=login");
-      return;
     }
 
+    // La contraseña NO se "limpia": se compara tal cual contra el hash (htmlspecialchars la alteraría)
+    $usuario = trim($_POST['nombreUsuario'] ?? '');
+    $contrasena = $_POST['contrasena'] ?? '';
+
+    if ($usuario === '' || $contrasena === ''){
+      $_SESSION['mensaje_error'] = "Todos los campos son obligatorios";
+      $this->redirigir("c=auth&a=login");
+    }
+
+    $model = new Usuario();
     $validado = $model->validarLogin($usuario, $contrasena);
 
-    if ($validado){
-      $_SESSION['idrol'] = $validado['idrol'];
+    if (is_array($validado)){
+      session_regenerate_id(true);
+      $_SESSION['idrol'] = (int)$validado['idrol'];
       $_SESSION['nombre'] = $validado['nombreUsuario'];
-      $_SESSION['idUsuario'] = $validado['idUsuario'];
-      if ($validado['idrol'] == ROL_ADMIN_ID){
-        $this->redirigir("area=admin&c=bus&a=index");
-      }
-      else if ($validado['idrol'] == ROL_VENDEDOR_ID){
-        $this->redirigir("area=vendedor&c=venta&a=buscar");
-      }
-      else if ($validado['idrol'] == ROL_CLIENTE_ID){
-        $this->redirigir("area=cliente&c=viaje&a=index");
-      }
-      unset($_SESSION['mensaje']);
+      $_SESSION['idUsuario'] = (int)$validado['idUsuario'];
+      unset($_SESSION['mensaje_error']);
+      $this->redirigir($this->inicioPorRol($validado['idrol']));
     }
-    else if ($validado === -3){
-      $mensaje = "El usuario se encuentra inactivo. Por favor, contacte con el administrador.";
-      $_SESSION['mensaje_error'] = $mensaje;
-      $this->redirigir("c=auth&a=login");
+
+    if ($validado === -3){
+      $_SESSION['mensaje_error'] = "El usuario se encuentra inactivo. Por favor, contacte con el administrador.";
     }
     else{
-      $mensaje = "Ingrese correctamente sus datos";
-      $_SESSION['mensaje_error'] = $mensaje;
-      $this->redirigir("c=auth&a=login");
+      // Mismo mensaje para usuario inexistente y contraseña errónea (no revela cuál falló)
+      $_SESSION['mensaje_error'] = "Usuario o contraseña incorrectos";
     }
+    $this->redirigir("c=auth&a=login");
   }
-
-
 
 }

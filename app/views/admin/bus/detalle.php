@@ -1,6 +1,6 @@
 <div class="encabezado-pagina">
     <div>
-        <h1>Detalle de Bus: <?=$bus['placa']?></h1>
+        <h1>Detalle de Bus: <?= htmlspecialchars((string)$bus['placa']) ?></h1>
         <p style="color: var(--color-texto-suave); margin-bottom: 0;">Especificaciones técnicas y distribución de asientos generados</p>
     </div>
     <div style="display: flex; gap: var(--espacio-sm); flex-wrap: wrap;">
@@ -23,27 +23,27 @@
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Placa</span>
-                    <span class="lista-detalle-valor"><?=$bus['placa']?></span>
+                    <span class="lista-detalle-valor"><?= htmlspecialchars((string)$bus['placa']) ?></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Marca</span>
-                    <span class="lista-detalle-valor"><?=$bus['marca']?></span>
+                    <span class="lista-detalle-valor"><?= htmlspecialchars((string)$bus['marca']) ?></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Modelo</span>
-                    <span class="lista-detalle-valor"><?= $bus['modelo'] ?></span>
+                    <span class="lista-detalle-valor"><?= htmlspecialchars((string)$bus['modelo']) ?></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Tipo</span>
-                    <span class="lista-detalle-valor"><span class="badge badge-info"><?= $bus['tipo'] ?></span></span>
+                    <span class="lista-detalle-valor"><span class="badge badge-info"><?= htmlspecialchars((string)$bus['tipo']) ?></span></span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Capacidad Total</span>
-                    <span class="lista-detalle-valor"><?= $bus['capacidad'] ?> asientos</span>
+                    <span class="lista-detalle-valor"><?= htmlspecialchars((string)$bus['capacidad']) ?> asientos</span>
                 </li>
                 <li class="lista-detalle-item">
                     <span class="lista-detalle-clave">Sede Base</span>
-                    <span class="lista-detalle-valor"><?= $bus['nombreSede'] ?></span>
+                    <span class="lista-detalle-valor"><?= htmlspecialchars((string)$bus['nombreSede']) ?></span>
                 </li>
             </ul>
         </div>
@@ -51,7 +51,7 @@
 
     <div class="tarjeta">
         <div class="tarjeta-cabecera">
-            <h3>Mapa de Asientos (<?=$bus['capacidad']?>)</h3>
+            <h3>Mapa de Asientos (<?= htmlspecialchars((string)$bus['capacidad']) ?>)</h3>
             <div class="bus-leyenda">
                 <span class="bus-leyenda-item"><span class="bus-leyenda-color"></span> Asiento registrado</span>
             </div>

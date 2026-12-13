@@ -26,11 +26,11 @@
                 <?php foreach($sedes as $sede): ?>
                     <tr>
                         <td><?= $sede['idSede'] ?></td>
-                        <td><strong><?= $sede['nombre'] ?></strong></td>
-                        <td><?= $sede['ciudad'] ?></td>
-                        <td><?= $sede['direccion'] ?></td>
-                        <td><?= $sede['telefono'] ?></td>
-                        <td><?= $sede['latitud'] ?>, <?= $sede['longitud'] ?></td>
+                        <td><strong><?= htmlspecialchars((string)$sede['nombre']) ?></strong></td>
+                        <td><?= htmlspecialchars((string)$sede['ciudad']) ?></td>
+                        <td><?= htmlspecialchars((string)$sede['direccion']) ?></td>
+                        <td><?= htmlspecialchars((string)$sede['telefono']) ?></td>
+                        <td><?= htmlspecialchars((string)$sede['latitud']) ?>, <?= htmlspecialchars((string)$sede['longitud']) ?></td>
                         <td><span class="badge <?= $sede['estado'] == 'activa' ? 'badge-exito' : 'badge-error' ?>"><?= ucfirst($sede['estado']) ?></span></td>
                         <td>
                             <div class="tabla-acciones">

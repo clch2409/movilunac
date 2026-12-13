@@ -42,26 +42,20 @@
                     </td>
                     <td>S/ <?= number_format($viaje['precio'], 2) ?></td>
                     <td><span id="spanEstado" class="badge badge-<?= $viaje['estado'] == 'programado' ? 'info' : ($viaje['estado'] == 'en_curso' ? 'advertencia' : ($viaje['estado'] == 'cancelado' ? 'error' : 'exito')) ?>"><?= ucfirst(str_replace('_', ' ', $viaje['estado'])) ?></span></td>
-                    <td>
+                    <td class="tabla-acciones">
                         <?php if ($viaje['estado'] == 'programado'): ?>
-                            <a href="index.php?area=admin&c=viaje&a=editar&id=<?= $viaje['idViaje'] ?>" class="btn btn-secundario" style="transform: scale(0.8)">
+                            <a href="index.php?area=admin&c=viaje&a=editar&id=<?= $viaje['idViaje'] ?>" class="btn btn-secundario btn-sm" title="Editar">
                               <span class="material-symbols-outlined">edit</span>
                             </a>
                         <?php endif; ?>
                         <?php if ($viaje['estado'] == 'programado'): ?>
-                            <a href="index.php?area=admin&c=viaje&a=cancelar&id=<?= $viaje['idViaje'] ?>" class="btn btn-peligro" style="transform: scale(0.8)" onclick="return confirm('¿Está seguro de cancelar este viaje?')">
-                              <span class="material-symbols-outlined">cancel</span>
-                            </a>
+                            <form action="index.php?area=admin&c=viaje&a=cancelar&id=<?= $viaje['idViaje'] ?>" method="POST" style="display:inline" onsubmit="return confirm('¿Está seguro de cancelar este viaje?')"><button type="submit" class="btn btn-peligro btn-sm" title="Cancelar"><span class="material-symbols-outlined">cancel</span></button></form>
                         <?php endif; ?>
                         <?php if ($viaje['estado'] == 'en_curso'): ?>
-                            <a href="index.php?area=admin&c=viaje&a=finalizar&id=<?= $viaje['idViaje'] ?>" class="btn btn-exito" style="transform: scale(0.8)" onclick="return confirm('¿Está seguro de finalizar este viaje?')">
-                              <span class="material-symbols-outlined">check_circle</span>
-                            </a>
+                            <form action="index.php?area=admin&c=viaje&a=finalizar&id=<?= $viaje['idViaje'] ?>" method="POST" style="display:inline" onsubmit="return confirm('¿Está seguro de finalizar este viaje?')"><button type="submit" class="btn btn-exito btn-sm" title="Finalizar"><span class="material-symbols-outlined">check_circle</span></button></form>
                         <?php endif; ?>
                         <?php if ($viaje['estado'] == 'programado'): ?>
-                            <a href="index.php?area=admin&c=viaje&a=iniciar&id=<?= $viaje['idViaje'] ?>" class="btn btn-primario" style="transform: scale(0.8)" onclick="return confirm('¿Está seguro de iniciar este viaje?')">
-                              <span class="material-symbols-outlined">play_arrow</span>
-                            </a>
+                            <form action="index.php?area=admin&c=viaje&a=iniciar&id=<?= $viaje['idViaje'] ?>" method="POST" style="display:inline" onsubmit="return confirm('¿Está seguro de iniciar este viaje?')"><button type="submit" class="btn btn-primario btn-sm" title="Iniciar"><span class="material-symbols-outlined">play_arrow</span></button></form>
                         <?php endif; ?>
                     </td>
                 </tr>

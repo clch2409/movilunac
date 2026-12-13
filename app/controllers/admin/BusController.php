@@ -38,6 +38,7 @@ class BusController extends Controller{
   }
 
   public function guardar(){
+    $this->soloPost("area=admin&c=bus&a=index");
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $placa = $_POST['placa'];
       $marca = $_POST['marca'];
@@ -79,6 +80,7 @@ class BusController extends Controller{
   }
 
   public function actualizar($id){
+    $this->soloPost("area=admin&c=bus&a=index");
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $placa = $_POST['placa'];
       $marca = $_POST['marca'];
@@ -109,6 +111,7 @@ class BusController extends Controller{
   }
 
   public function eliminar($id){
+    $this->soloPost("area=admin&c=bus&a=index");
     $busModel = new Bus();
     $resultado = $busModel->eliminar($id);
 

@@ -48,11 +48,18 @@ class ViajeController extends Controller {
   }
 
   public function guardar() {
-    $idRuta = $_POST['idRuta'];
-    $idBus = $_POST['idBus'];
-    $fechaSalida = $_POST['fechaSalida'];
-    $precio = $_POST['precio'] ?? null;
-    $idConductor = $_POST['idConductor'];
+    $this->soloPost("area=admin&c=viaje&a=index");
+    $idRuta = (int)($_POST['idRuta'] ?? 0);
+    $idBus = (int)($_POST['idBus'] ?? 0);
+    $fechaSalida = trim($_POST['fechaSalida'] ?? '');
+    $precio = ($_POST['precio'] ?? '') !== '' ? $_POST['precio'] : null;
+    $idConductor = (int)($_POST['idConductor'] ?? 0);
+
+    if (!$idRuta || !$idBus || !$idConductor || $fechaSalida === '' || strtotime($fechaSalida) === false || ($precio !== null && (!is_numeric($precio) || $precio <= 0))) {
+      $_SESSION['mensaje'] = "Complete todos los campos con valores válidos (el precio debe ser mayor a 0).";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir(isset($idViaje) ? "area=admin&c=viaje&a=editar&id=$idViaje" : "area=admin&c=viaje&a=crear");
+    }
 
     $resultado = $this->viaje->crearViaje($idRuta, $idBus, $fechaSalida, $precio, $idConductor);
 
@@ -84,7 +91,7 @@ class ViajeController extends Controller {
     }
     else if ($resultado === -5) {
       // No hay conductores disponibles
-      $_SESSION['mensaje'] = "No hay conductores disponibles para el viaje en las fechas indicadas.";
+      $_SESSION['mensaje'] = "El conductor elegido no está disponible (inactivo, licencia vencida o con otro viaje en esas fechas).";
       $_SESSION['tipo_mensaje'] = 'error';
       $this->redirigir("area=admin&c=viaje&a=crear");
       exit();
@@ -106,11 +113,18 @@ class ViajeController extends Controller {
   }
 
   public function actualizar($idViaje){
-    $idRuta = $_POST['idRuta'];
-    $idBus = $_POST['idBus'];
-    $fechaSalida = $_POST['fechaSalida'];
-    $precio = $_POST['precio'] ?? null;
-    $idConductor = $_POST['idConductor'];
+    $this->soloPost("area=admin&c=viaje&a=index");
+    $idRuta = (int)($_POST['idRuta'] ?? 0);
+    $idBus = (int)($_POST['idBus'] ?? 0);
+    $fechaSalida = trim($_POST['fechaSalida'] ?? '');
+    $precio = ($_POST['precio'] ?? '') !== '' ? $_POST['precio'] : null;
+    $idConductor = (int)($_POST['idConductor'] ?? 0);
+
+    if (!$idRuta || !$idBus || !$idConductor || $fechaSalida === '' || strtotime($fechaSalida) === false || ($precio !== null && (!is_numeric($precio) || $precio <= 0))) {
+      $_SESSION['mensaje'] = "Complete todos los campos con valores válidos (el precio debe ser mayor a 0).";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir(isset($idViaje) ? "area=admin&c=viaje&a=editar&id=$idViaje" : "area=admin&c=viaje&a=crear");
+    }
 
     $resultado = $this->viaje->actualizarViaje($idViaje, $idRuta, $idBus, $fechaSalida, $idConductor, $precio);
 
@@ -135,7 +149,17 @@ class ViajeController extends Controller {
       $this->redirigir("area=admin&c=viaje&a=editar&id=$idViaje");
       exit();
     } elseif ($resultado === -5) {
-      $_SESSION['mensaje'] = "No hay conductores disponibles para el viaje en las fechas indicadas.";
+      $_SESSION['mensaje'] = "El conductor elegido no está disponible (inactivo, licencia vencida o con otro viaje en esas fechas).";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir("area=admin&c=viaje&a=editar&id=$idViaje");
+      exit();
+    } elseif ($resultado === -6) {
+      $_SESSION['mensaje'] = "Solo se pueden editar viajes programados.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir("area=admin&c=viaje&a=index");
+      exit();
+    } elseif ($resultado === -7) {
+      $_SESSION['mensaje'] = "No se puede cambiar el bus de un viaje que ya tiene boletos vendidos.";
       $_SESSION['tipo_mensaje'] = 'error';
       $this->redirigir("area=admin&c=viaje&a=editar&id=$idViaje");
       exit();
@@ -152,6 +176,7 @@ class ViajeController extends Controller {
   }
 
   public function finalizar($idViaje) {
+    $this->soloPost("area=admin&c=viaje&a=index");
     $resultado = $this->viaje->finalizarViaje($idViaje);
 
     if ($resultado == -1) {
@@ -169,6 +194,7 @@ class ViajeController extends Controller {
   }
 
   public function cancelar($idViaje) {
+    $this->soloPost("area=admin&c=viaje&a=index");
     $resultado = $this->viaje->cancelarViaje($idViaje);
     if ($resultado) {
       $_SESSION['mensaje'] = "Viaje cancelado exitosamente.";
@@ -181,6 +207,7 @@ class ViajeController extends Controller {
   }
 
   public function iniciar($idViaje) {
+    $this->soloPost("area=admin&c=viaje&a=index");
     $resultado = $this->viaje->iniciarViaje($idViaje);
     if ($resultado == -1){
       $_SESSION['mensaje'] = "El viaje no existe";

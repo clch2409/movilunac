@@ -35,6 +35,10 @@ class VentaController extends Controller {
     $destino = $_GET['destino'] ?? null;
     $fecha = $_GET['fecha'] ?? null;
 
+    if (!$origen || !$destino) {
+      $this->mensaje("Por favor, complete todos los campos de búsqueda.", 'error');
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
     if ($origen === $destino) {
       $_SESSION['mensaje'] = "La sede de origen y destino no pueden ser la misma.";
       $_SESSION['tipo_mensaje'] = 'error';
@@ -42,26 +46,23 @@ class VentaController extends Controller {
       return;
     }
     
-    $viajes = $this->viaje->buscarViaje($origen, $destino, $fecha);
+    $viajes = $this->viaje->buscarViaje($origen, $destino, $fecha ?: null);
     $sedes = $this->sede->listarSedes();
-
-    if (!$origen || !$destino) {
-      $_SESSION['mensaje'] = "Por favor, complete todos los campos de búsqueda.";
-      $_SESSION['tipo_mensaje'] = 'error';
-      $this->redirigir("area=vendedor&c=venta&a=buscar");
-      return;
-    }
     $this->vista('vendedor/venta/buscar', ['sedes' => $sedes, 'viajes' => $viajes]);
   }
 
   public function cliente($idViaje, $idCliente = null) {
     $viajeEncontrado = $this->viaje->encontrarViajePorId($idViaje);
+    if (!$viajeEncontrado || $viajeEncontrado['estado'] !== 'programado') {
+      $this->mensaje("El viaje seleccionado no existe o ya no está programado.", 'error');
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
     $this->vista('vendedor/venta/cliente', ['viajeEncontrado' => $viajeEncontrado]);
   }
 
   public function documento() {
-    $documento = $_GET['documento'] ?? null;
-    $idViaje = $_GET['id'];
+    $documento = trim($_GET['documento'] ?? '');
+    $idViaje = (int)($_GET['id'] ?? 0);
 
     if (!$documento || !$idViaje) {
       $_SESSION['mensaje'] = "Documento no proporcionado.";
@@ -72,6 +73,10 @@ class VentaController extends Controller {
 
     $cliente = $this->usuario->buscarUsuarioPorDni($documento, 'cliente');
     $viajeEncontrado = $this->viaje->encontrarViajePorId($idViaje);
+    if (!$viajeEncontrado) {
+      $this->mensaje("El viaje no existe.", 'error');
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
 
     if ($cliente) {
       $this->vista("vendedor/venta/cliente", ['cliente' => $cliente, 'viajeEncontrado' => $viajeEncontrado]);
@@ -200,5 +205,96 @@ class VentaController extends Controller {
       'asientosBus' => $asientosBus,
       'scriptsExtra' => ['estadoAsiento']
     ]);
+  }
+
+  // Paso 4a: confirmar datos y elegir método de pago (recibe POST del croquis de asientos)
+  public function pago(){
+    $this->soloPost("area=vendedor&c=venta&a=buscar");
+    $idViaje = filter_var($_POST['viaje_id'] ?? null, FILTER_VALIDATE_INT);
+    $documento = trim($_POST['cliente_documento'] ?? '');
+    $idAsiento = filter_var($_POST['asiento_id'] ?? null, FILTER_VALIDATE_INT);
+    $datos = $this->datosVenta($idViaje, $documento, $idAsiento);
+    $datos['metodos'] = Boleto::METODOS_PAGO;
+    $this->vista('vendedor/venta/pago', $datos);
+  }
+
+  // Paso 4b: registra boleto + pago en una transacción
+  public function confirmar(){
+    $this->soloPost("area=vendedor&c=venta&a=buscar");
+    $idViaje = filter_var($_POST['viaje_id'] ?? null, FILTER_VALIDATE_INT);
+    $documento = trim($_POST['cliente_documento'] ?? '');
+    $idAsiento = filter_var($_POST['asiento_id'] ?? null, FILTER_VALIDATE_INT);
+    $metodo = $_POST['metodo'] ?? '';
+    $referencia = trim($_POST['referencia'] ?? '');
+
+    $datos = $this->datosVenta($idViaje, $documento, $idAsiento);
+    $idVendedor = $this->boleto->idVendedorPorUsuario($_SESSION['idUsuario']);
+
+    if ($metodo !== 'efectivo' && $referencia === '' && in_array($metodo, Boleto::METODOS_PAGO, true)) {
+      $this->mensaje("Ingrese el número de operación o referencia del pago con " . $metodo . ".", 'error');
+      $datos['metodos'] = Boleto::METODOS_PAGO;
+      $this->vista('vendedor/venta/pago', $datos);
+      return;
+    }
+
+    $res = $this->boleto->vender($idViaje, $datos['clienteEncontrado']['idcliente'], $idVendedor, $idAsiento, $metodo, $referencia);
+
+    if ($res > 0) {
+      $this->mensaje("Venta registrada correctamente.");
+      $this->redirigir("area=vendedor&c=venta&a=comprobante&id=$res");
+    }
+    $errores = [
+      -1 => "El viaje ya no está disponible para la venta.",
+      -2 => "El asiento seleccionado no pertenece al bus de este viaje.",
+      -3 => "Asiento no disponible: otro vendedor lo acaba de vender. Elija otro asiento.",
+      -4 => "Método de pago no válido.",
+      -5 => "No se pudo identificar al cliente o al vendedor.",
+      0  => "Ocurrió un error al registrar la venta. No se guardó nada; inténtelo nuevamente.",
+    ];
+    $this->mensaje($errores[$res] ?? $errores[0], 'error');
+    $this->redirigir("area=vendedor&c=venta&a=asiento&id=$idViaje&doc=" . urlencode($documento));
+  }
+
+  public function comprobante($id){
+    $c = $this->boleto->comprobante((int)$id);
+    // Un vendedor solo puede ver los comprobantes de sus propias ventas
+    if (!$c || (int)$c['vendedorUsuario'] !== (int)$_SESSION['idUsuario']) {
+      $this->mensaje("Comprobante no encontrado.", 'error');
+      $this->redirigir("area=vendedor&c=venta&a=historial");
+    }
+    $this->vista('vendedor/venta/comprobante', ['c' => $c, 'titulo' => 'Comprobante ' . $c['codigo']]);
+  }
+
+  public function historial(){
+    $desde = $_GET['desde'] ?? '';
+    $hasta = $_GET['hasta'] ?? '';
+    $ok = fn($d) => $d === '' || preg_match('/^\d{4}-\d{2}-\d{2}$/', $d);
+    if (!$ok($desde) || !$ok($hasta)) { $desde = $hasta = ''; }
+    $ventas = $this->boleto->ventasDelVendedor($_SESSION['idUsuario'], $desde ?: null, $hasta ?: null);
+    $this->vista('vendedor/venta/historial', ['ventas' => $ventas, 'desde' => $desde, 'hasta' => $hasta, 'titulo' => 'Mis ventas']);
+  }
+
+  private function datosVenta($idViaje, $documento, $idAsiento){
+    if (!$idViaje || $documento === '' || !$idAsiento) {
+      $this->mensaje("Debe elegir un asiento antes de continuar.", 'error');
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
+    $viaje = $this->viaje->encontrarViajePorId($idViaje);
+    $cliente = $this->usuario->buscarUsuarioPorDni($documento, 'cliente');
+    $back = "area=vendedor&c=venta&a=asiento&id=$idViaje&doc=" . urlencode($documento);
+    if (!$viaje || !$cliente || $viaje['estado'] !== 'programado') {
+      $this->mensaje("No se pudo validar el viaje o el cliente.", 'error');
+      $this->redirigir("area=vendedor&c=venta&a=buscar");
+    }
+    $asiento = null;
+    foreach ($this->bus->obtenerAsientosPorBus($viaje['idBus']) as $a) {
+      if ((int)$a['idAsiento'] === (int)$idAsiento) { $asiento = $a; }
+    }
+    $ocupados = array_map(fn($b) => (int)$b['numeroAsiento'], $this->boleto->obtenerBoletosPorViaje($idViaje));
+    if (!$asiento || in_array((int)$asiento['numero'], $ocupados, true)) {
+      $this->mensaje("El asiento elegido no está disponible. Elija otro.", 'error');
+      $this->redirigir($back);
+    }
+    return ['viajeEncontrado' => $viaje, 'clienteEncontrado' => $cliente, 'asientoElegido' => $asiento, 'titulo' => 'Pago'];
   }
 }

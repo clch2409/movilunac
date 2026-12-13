@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>/style/base.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/style/layout.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/style/components.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/style/responsive.css">
     <?php if (!empty($estilosExtra) && is_array($estilosExtra)): ?>
         <?php foreach ($estilosExtra as $css): ?>
             <link rel="stylesheet" href="<?= BASE_URL ?>/style/<?= htmlspecialchars($css) ?>">

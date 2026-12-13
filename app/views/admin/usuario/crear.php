@@ -140,8 +140,8 @@
                     <label for="fecha-contratacion" class="form-etiqueta">Fecha de Contratación</label>
                     <input
                         type="date"
-                        id="fechaContratacion"
-                        name="fecha-contratacion"
+                        id="fecha-contratacion"
+                        name="fechaContratacion"
                         class="form-control"
                         required
                     >

@@ -24,14 +24,14 @@
             <?php foreach($buses as $bus): ?>
                 <tr>
                     <td><?= $bus['idBus'] ?></td>
-                    <td><strong><?= $bus['placa'] ?></strong></td>
-                    <td><?= $bus['marca'] ?> / <?= $bus['modelo'] ?></td>
-                    <td><span class="badge badge-info"><?= $bus['tipo'] ?></span></td>
-                    <td><?= $bus['capacidad'] ?> asientos</td>
-                    <td><?= $bus['nombreSede'] ?></td>
+                    <td><strong><?= htmlspecialchars((string)$bus['placa']) ?></strong></td>
+                    <td><?= htmlspecialchars((string)$bus['marca']) ?> / <?= htmlspecialchars((string)$bus['modelo']) ?></td>
+                    <td><span class="badge badge-info"><?= htmlspecialchars((string)$bus['tipo']) ?></span></td>
+                    <td><?= htmlspecialchars((string)$bus['capacidad']) ?> asientos</td>
+                    <td><?= htmlspecialchars((string)$bus['nombreSede']) ?></td>
                     <td>
                         <span class="badge <?= $bus['estado'] === 'disponible' ? 'badge-exito' : ($bus['estado'] === 'en_viaje' ? 'badge-advertencia' : 'badge-error') ?>">
-                            <?= $bus['estado'] ?>
+                            <?= htmlspecialchars((string)$bus['estado']) ?>
                         </span>
                     </td>
                     <td>

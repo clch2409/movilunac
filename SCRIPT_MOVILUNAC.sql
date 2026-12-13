@@ -1,4 +1,5 @@
 -- MySQL Workbench Forward Engineering
+-- MovilUnac - script corregido (compatible con MySQL 8 y MariaDB / XAMPP)
 
 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
@@ -11,7 +12,7 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema movilunac
 -- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS `movilunac` DEFAULT CHARACTER SET utf8 ;
+CREATE SCHEMA IF NOT EXISTS `movilunac` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ;
 USE `movilunac` ;
 
 -- -----------------------------------------------------
@@ -21,7 +22,7 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`rol` (
   `idRol` INT NOT NULL AUTO_INCREMENT,
   `nombreRol` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`idRol`),
-  UNIQUE INDEX `nombreRol_UNIQUE` (`nombreRol` ASC) VISIBLE)
+  UNIQUE INDEX `nombreRol_UNIQUE` (`nombreRol` ASC))
 ENGINE = InnoDB;
 
 
@@ -33,16 +34,16 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`usuario` (
   `nombreUsuario` VARCHAR(100) NOT NULL,
   `contrasena` VARCHAR(255) NOT NULL,
   `idrol` INT NOT NULL,
+  `estado` ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
   PRIMARY KEY (`idUsuario`),
-  UNIQUE INDEX `nombreUsuario_UNIQUE` (`nombreUsuario` ASC) VISIBLE,
-  INDEX `idrol_idx` (`idrol` ASC) VISIBLE,
+  UNIQUE INDEX `nombreUsuario_UNIQUE` (`nombreUsuario` ASC),
+  INDEX `idrol_idx` (`idrol` ASC),
   CONSTRAINT `idRol`
     FOREIGN KEY (`idrol`)
     REFERENCES `movilunac`.`rol` (`idRol`)
     ON DELETE NO ACTION
     ON UPDATE CASCADE)
-ENGINE = InnoDB
-COMMENT = '\n';
+ENGINE = InnoDB;
 
 
 -- -----------------------------------------------------
@@ -59,9 +60,9 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`cliente` (
   `email` VARCHAR(100) NOT NULL,
   `idUsuario` INT NOT NULL,
   PRIMARY KEY (`idcliente`),
-  UNIQUE INDEX `email_UNIQUE` (`email` ASC) VISIBLE,
-  UNIQUE INDEX `dni_UNIQUE` (`dni` ASC) VISIBLE,
-  INDEX `idUsuario_idx` (`idUsuario` ASC) VISIBLE,
+  UNIQUE INDEX `email_UNIQUE` (`email` ASC),
+  UNIQUE INDEX `dni_UNIQUE` (`dni` ASC),
+  INDEX `idUsuario_idx` (`idUsuario` ASC),
   CONSTRAINT `idUsuarioCliente`
     FOREIGN KEY (`idUsuario`)
     REFERENCES `movilunac`.`usuario` (`idUsuario`)
@@ -79,9 +80,9 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`sede` (
   `ciudad` VARCHAR(80) NOT NULL,
   `direccion` VARCHAR(150) NOT NULL,
   `telefono` CHAR(9) NOT NULL,
-  `latidud` DECIMAL(10,7) NOT NULL,
+  `latitud` DECIMAL(10,7) NOT NULL,
   `longitud` DECIMAL(10,7) NOT NULL,
-  `estado` ENUM('activa', 'inactiva') NOT NULL,
+  `estado` ENUM('activa', 'inactiva') NOT NULL DEFAULT 'activa',
   PRIMARY KEY (`idSede`))
 ENGINE = InnoDB;
 
@@ -101,11 +102,11 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`vendedor` (
   `idUsuario` INT NOT NULL,
   `idSede` INT NOT NULL,
   PRIMARY KEY (`idVendedor`),
-  UNIQUE INDEX `dni_UNIQUE` (`dni` ASC) VISIBLE,
-  UNIQUE INDEX `telefono_UNIQUE` (`telefono` ASC) VISIBLE,
-  UNIQUE INDEX `email_UNIQUE` (`email` ASC) VISIBLE,
-  INDEX `idUsuario_idx` (`idUsuario` ASC) VISIBLE,
-  INDEX `idSede_idx` (`idSede` ASC) VISIBLE,
+  UNIQUE INDEX `dni_UNIQUE` (`dni` ASC),
+  UNIQUE INDEX `telefono_UNIQUE` (`telefono` ASC),
+  UNIQUE INDEX `email_UNIQUE` (`email` ASC),
+  INDEX `idUsuario_idx` (`idUsuario` ASC),
+  INDEX `idSede_idx` (`idSede` ASC),
   CONSTRAINT `idUsuarioVendedor`
     FOREIGN KEY (`idUsuario`)
     REFERENCES `movilunac`.`usuario` (`idUsuario`)
@@ -129,10 +130,11 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`ruta` (
   `distanciaKm` DECIMAL(6,1) NOT NULL,
   `duracionMin` INT NOT NULL,
   `precioBase` DECIMAL(8,2) NOT NULL,
-  `estado` ENUM('activa', 'inactiva') NULL,
+  `estado` ENUM('activa', 'inactiva') NOT NULL DEFAULT 'activa',
   PRIMARY KEY (`idRuta`),
-  INDEX `idSedeOrigin_idx` (`idSedeOrigen` ASC) VISIBLE,
-  INDEX `idSedeDestino_idx` (`idSedeDestino` ASC) VISIBLE,
+  UNIQUE INDEX `origen_destino_UNIQUE` (`idSedeOrigen` ASC, `idSedeDestino` ASC),
+  INDEX `idSedeOrigin_idx` (`idSedeOrigen` ASC),
+  INDEX `idSedeDestino_idx` (`idSedeDestino` ASC),
   CONSTRAINT `idSedeOrigen`
     FOREIGN KEY (`idSedeOrigen`)
     REFERENCES `movilunac`.`sede` (`idSede`)
@@ -157,10 +159,10 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`bus` (
   `tipo` ENUM('normal', 'ejecutivo') NOT NULL,
   `capacidad` INT NOT NULL,
   `idSede` INT NOT NULL,
-  `estado` ENUM('disponible', 'en_viaje', 'mantenimiento') NOT NULL,
+  `estado` ENUM('disponible', 'en_viaje', 'mantenimiento', 'inactivo') NOT NULL DEFAULT 'disponible',
   PRIMARY KEY (`idBus`),
-  UNIQUE INDEX `placa_UNIQUE` (`placa` ASC) VISIBLE,
-  INDEX `idSede_idx` (`idSede` ASC) VISIBLE,
+  UNIQUE INDEX `placa_UNIQUE` (`placa` ASC),
+  INDEX `idSede_idx` (`idSede` ASC),
   CONSTRAINT `idSedeBus`
     FOREIGN KEY (`idSede`)
     REFERENCES `movilunac`.`sede` (`idSede`)
@@ -177,11 +179,11 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`asiento` (
   `idBus` INT NOT NULL,
   `numero` INT NOT NULL,
   PRIMARY KEY (`idAsiento`),
-  INDEX `idBus_idx` (`idBus` ASC) VISIBLE,
+  UNIQUE INDEX `bus_numero_UNIQUE` (`idBus` ASC, `numero` ASC),
   CONSTRAINT `idBusAsiento`
     FOREIGN KEY (`idBus`)
     REFERENCES `movilunac`.`bus` (`idBus`)
-    ON DELETE NO ACTION
+    ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB;
 
@@ -193,18 +195,18 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`conductor` (
   `idConductor` INT NOT NULL AUTO_INCREMENT,
   `nombres` VARCHAR(100) NOT NULL,
   `apPaterno` VARCHAR(50) NOT NULL,
-  `apMaterno` VARCHAR(45) NULL,
+  `apMaterno` VARCHAR(50) NULL,
   `dni` CHAR(8) NOT NULL,
-  `fechaContratacion` DATETIME NOT NULL,
+  `fechaContratacion` DATE NOT NULL,
   `licencia` VARCHAR(10) NOT NULL,
   `fechaVencimientoLicencia` DATE NOT NULL,
   `telefono` CHAR(9) NOT NULL,
   `idSede` INT NOT NULL,
   `estado` ENUM('disponible', 'en_viaje', 'inactivo') NOT NULL DEFAULT 'disponible',
-  `conductorcol` VARCHAR(45) NULL,
   PRIMARY KEY (`idConductor`),
-  UNIQUE INDEX `brevete_UNIQUE` (`licencia` ASC) VISIBLE,
-  INDEX `idSede_idx` (`idSede` ASC) VISIBLE,
+  UNIQUE INDEX `brevete_UNIQUE` (`licencia` ASC),
+  UNIQUE INDEX `dni_UNIQUE` (`dni` ASC),
+  INDEX `idSede_idx` (`idSede` ASC),
   CONSTRAINT `idSedeConductor`
     FOREIGN KEY (`idSede`)
     REFERENCES `movilunac`.`sede` (`idSede`)
@@ -223,12 +225,12 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`viaje` (
   `fechaSalida` DATETIME NOT NULL,
   `fechaLlegadaEstimada` DATETIME NOT NULL,
   `precio` DECIMAL(8,2) NOT NULL,
-  `estado` ENUM('programado', 'en_curso', 'finalizado', 'cancelado') NOT NULL,
+  `estado` ENUM('programado', 'en_curso', 'finalizado', 'cancelado') NOT NULL DEFAULT 'programado',
   `idConductor` INT NOT NULL,
   PRIMARY KEY (`idViaje`),
-  INDEX `idRuta_idx` (`idRuta` ASC) VISIBLE,
-  INDEX `idBus_idx` (`idBus` ASC) VISIBLE,
-  INDEX `idConductor_idx` (`idConductor` ASC) VISIBLE,
+  INDEX `idRuta_idx` (`idRuta` ASC),
+  INDEX `idBus_idx` (`idBus` ASC),
+  INDEX `idConductor_idx` (`idConductor` ASC),
   CONSTRAINT `idRutaViaje`
     FOREIGN KEY (`idRuta`)
     REFERENCES `movilunac`.`ruta` (`idRuta`)
@@ -256,17 +258,18 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`boleto` (
   `idViaje` INT NOT NULL,
   `idCliente` INT NOT NULL,
   `idVendedor` INT NOT NULL,
-  `idAsiento` INT NOT NULL,
+  `idAsiento` INT NULL COMMENT 'NULL cuando el boleto se anula (libera el asiento)',
   `numeroAsiento` TINYINT UNSIGNED NOT NULL,
   `precio` DECIMAL(8,2) NOT NULL,
-  `estado` ENUM('vendido', 'anulado') NOT NULL,
-  `fechaVenta` DATE NOT NULL,
+  `estado` ENUM('vendido', 'anulado') NOT NULL DEFAULT 'vendido',
+  `fechaVenta` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`idBoleto`),
-  UNIQUE INDEX `codigo_UNIQUE` (`codigo` ASC) VISIBLE,
-  INDEX `idViaje_idx` (`idViaje` ASC) VISIBLE,
-  INDEX `idCliente_idx` (`idCliente` ASC) VISIBLE,
-  INDEX `idVendedor_idx` (`idVendedor` ASC) VISIBLE,
-  INDEX `idAsiento_idx` (`idAsiento` ASC) VISIBLE,
+  UNIQUE INDEX `codigo_UNIQUE` (`codigo` ASC),
+  UNIQUE INDEX `viaje_asiento_UNIQUE` (`idViaje` ASC, `idAsiento` ASC),
+  INDEX `idViaje_idx` (`idViaje` ASC),
+  INDEX `idCliente_idx` (`idCliente` ASC),
+  INDEX `idVendedor_idx` (`idVendedor` ASC),
+  INDEX `idAsiento_idx` (`idAsiento` ASC),
   CONSTRAINT `idViajeBoleto`
     FOREIGN KEY (`idViaje`)
     REFERENCES `movilunac`.`viaje` (`idViaje`)
@@ -298,10 +301,11 @@ CREATE TABLE IF NOT EXISTS `movilunac`.`pago` (
   `idBoleto` INT NOT NULL,
   `metodo` ENUM('efectivo', 'tarjeta', 'transferencia') NOT NULL,
   `monto` DECIMAL(10,2) NOT NULL,
-  `estado` ENUM('pagado', 'anulado') NOT NULL,
-  `fechaPago` DATE NOT NULL,
+  `referencia` VARCHAR(50) NULL,
+  `estado` ENUM('pagado', 'anulado') NOT NULL DEFAULT 'pagado',
+  `fechaPago` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`idPago`),
-  INDEX `idBoletoPago_idx` (`idBoleto` ASC) VISIBLE,
+  UNIQUE INDEX `idBoleto_UNIQUE` (`idBoleto` ASC),
   CONSTRAINT `idBoletoPago`
     FOREIGN KEY (`idBoleto`)
     REFERENCES `movilunac`.`boleto` (`idBoleto`)

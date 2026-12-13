@@ -15,7 +15,7 @@
         <div class="grilla-4">
             <div>
                 <span class="lista-detalle-clave" style="display: block; font-size: 0.8rem;">Ruta</span>
-                <strong><?= $viajeEncontrado['ciudadOrigen'] ?> &rarr; <?= $viajeEncontrado['ciudadDestino'] ?></strong>
+                <strong><?= htmlspecialchars($viajeEncontrado['ciudadOrigen']) ?> &rarr; <?= htmlspecialchars($viajeEncontrado['ciudadDestino']) ?></strong>
             </div>
             <div>
                 <span class="lista-detalle-clave" style="display: block; font-size: 0.8rem;">Salida</span>
@@ -23,11 +23,11 @@
             </div>
             <div>
                 <span class="lista-detalle-clave" style="display: block; font-size: 0.8rem;">Bus / Servicio</span>
-                <strong><?= $viajeEncontrado['placaBus'] ?> &middot; <?= $viajeEncontrado['tipoBus'] ?></strong>
+                <strong><?= htmlspecialchars($viajeEncontrado['placaBus']) ?> &middot; <?= htmlspecialchars($viajeEncontrado['tipoBus']) ?></strong>
             </div>
             <div>
                 <span class="lista-detalle-clave" style="display: block; font-size: 0.8rem;">Tarifa por Viaje</span>
-                <strong><?= $viajeEncontrado['precio'] ?></strong>
+                <strong>S/ <?= number_format((float)$viajeEncontrado['precio'], 2) ?></strong>
             </div>
         </div>
     </div>
@@ -98,11 +98,14 @@
           <span class="badge badge-advertencia">Nuevo Registro</span>
       </div>
     <?php endif; ?>
-    <form action="index.php?area=vendedor&c=venta&a=asiento&id=<?= $viajeEncontrado['idViaje'] ?>&doc=<?= urlencode($cliente['dni'] ?? '') ?>" method="GET">
-        <input type="hidden" name="viaje_id" value="<?= $viajeEncontrado['idViaje'] ?>">
-        <?php if (isset($cliente)): ?>
-            <input type="hidden" name="cliente_id" value="<?= $cliente['idUsuario'] ?>">
-        <?php endif; ?>
+    <?php /* En un formulario GET el query string del action se descarta: los parámetros van como campos ocultos */ ?>
+    <form action="index.php" method="GET">
+        <input type="hidden" name="area" value="vendedor">
+        <input type="hidden" name="c" value="venta">
+        <input type="hidden" name="a" value="asiento">
+        <input type="hidden" name="id" value="<?= (int)$viajeEncontrado['idViaje'] ?>">
+        <input type="hidden" name="doc" value="<?= htmlspecialchars($cliente['dni'] ?? '') ?>">
+        
         <div class="tarjeta-pie">
             <button type="submit" class="btn btn-exito" <?= !isset($cliente) ? 'disabled' : '' ?> >Continuar a Selección de Asientos &rarr;</button>
         </div>
@@ -115,7 +118,7 @@
         <span class="badge badge-neutro">Si no existe en el sistema</span>
     </div>
     <form action="index.php?area=vendedor&c=venta&a=registrarCliente" method="POST">
-        <input type="hidden" name="idViaje" value=<?= $viajeEncontrado['idViaje'] ?>>
+        <input type="hidden" name="idViaje" value="<?= (int)$viajeEncontrado['idViaje'] ?>">
         <div class="tarjeta-cuerpo">
             <div class="grilla-3">
                 <div class="form-grupo">
@@ -167,7 +170,7 @@
                         name="documento"
                         class="form-control"
                         placeholder="Ej. 74125896"
-                        maxlength="8"
+                        maxlength="8" pattern="\d{8}" inputmode="numeric" title="8 dígitos"
                         required
                     >
                 </div>
@@ -193,7 +196,7 @@
                         name="telefono"
                         class="form-control"
                         placeholder="Ej. 987123456"
-                        maxlength="9"
+                        maxlength="9" pattern="\d{9}" inputmode="numeric" title="9 dígitos"
                         required
                     >
                 </div>
@@ -206,9 +209,10 @@
                         name="password"
                         class="form-control"
                         placeholder="Mínimo 6 caracteres"
+                        autocomplete="new-password"
                         required
                     >
-                    <span class="form-ayuda">Permitirá al cliente consultar sus viajes</span>
+                    <span class="form-ayuda">Mín. 6 caracteres con mayúscula, minúscula, número y uno de @$!%*?&</span>
                 </div>
             </div>
         </div>

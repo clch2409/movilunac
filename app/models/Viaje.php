@@ -96,13 +96,9 @@ class Viaje extends Model{
     }
 
     // Verificar disponibilidad del conductor en el rango de fechas
-    if (!$conductor->listarConductoresDisponibles($fechaSalida, $fechaLlegadaEstimada)) {
-      return -5; // No hay conductores disponibles
-    }
-
-    $conductorEncontrado = $conductor->encontrarConductorPorId($idConductor);
-    if (!$conductorEncontrado) {
-      return -5; // Conductor no encontrado
+    // El conductor ELEGIDO debe estar activo, con licencia vigente y sin viajes que se crucen
+    if (!$conductor->estaDisponible($idConductor, $fechaSalida, $fechaLlegadaEstimada)) {
+      return -5;
     }
 
     $this->bd->beginTransaction();
@@ -169,8 +165,17 @@ class Viaje extends Model{
     }
 
     // Verificar disponibilidad del conductor en el rango de fechas
-    if (!$conductor->listarConductoresDisponibles($fechaSalida, $fechaLlegadaEstimada)) {
-      return -5; // No hay conductores disponibles
+    if (!$conductor->estaDisponible($idConductor, $fechaSalida, $fechaLlegadaEstimada, $idViaje)) {
+      return -5;
+    }
+
+    // Con boletos vendidos no se puede cambiar el bus (los asientos ya vendidos pertenecen al bus original)
+    $actual = $this->encontrarViajePorId($idViaje);
+    if (!$actual || $actual['estado'] !== 'programado') {
+      return -6;
+    }
+    if ((int)$actual['idBus'] !== (int)$idBus && (int)$actual['asientosOcupados'] > 0) {
+      return -7;
     }
 
     $this->bd->beginTransaction();
@@ -199,7 +204,7 @@ class Viaje extends Model{
       ]);
     }
       $this->bd->commit();
-      return $prepare->rowCount();
+      return 1;
     } catch (Exception $e) {
       $this->bd->rollBack();
       $_SESSION['debug'] = $e->getMessage();
@@ -297,10 +302,11 @@ class Viaje extends Model{
     $prepare->execute([
       ":idViaje" => $idViaje
     ]);
+    return $prepare->rowCount();
   }
 
   public function cancelarViaje($idViaje) {
-    $prepare = $this->bd->prepare("UPDATE viaje SET estado = 'cancelado' WHERE idViaje = :idViaje");
+    $prepare = $this->bd->prepare("UPDATE viaje SET estado = 'cancelado' WHERE idViaje = :idViaje AND estado = 'programado'");
     $prepare->execute([
       ":idViaje" => $idViaje
     ]);
@@ -309,7 +315,7 @@ class Viaje extends Model{
 
   public function encontrarViajePorId($idViaje) {
     $prepare = $this->bd->prepare("
-      SELECT v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
+      SELECT v.idViaje, v.idRuta, v.idConductor, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
              s.nombre as sedeOrigen, s.ciudad as ciudadOrigen, s1.ciudad as ciudadDestino, s1.nombre as sedeDestino,
              b.placa as placaBus, b.tipo as tipoBus, b.idBus as idBus,
              b.capacidad as capacidad,
@@ -322,7 +328,7 @@ class Viaje extends Model{
       INNER JOIN sede s1 ON r.idSedeDestino = s1.idSede
       LEFT JOIN boleto bo ON v.idViaje = bo.idViaje AND bo.estado = 'vendido'
       WHERE v.idViaje = :idViaje
-      GROUP BY v.idViaje, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
+      GROUP BY v.idViaje, v.idRuta, v.idConductor, v.fechaSalida, v.fechaLlegadaEstimada, v.precio, v.estado,
                sedeOrigen, ciudadOrigen, sedeDestino, ciudadDestino, placaBus, tipoBus, idBus, capacidad");
     $prepare->execute([
       ":idViaje" => $idViaje

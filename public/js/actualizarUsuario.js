@@ -12,6 +12,6 @@ if (idRol != 2) {
 } else {
   sedeForm.classList.remove("invisible");
   formGroupFecha.classList.remove("invisible");
-  sedeSelect.setAttribute("required");
-  pickerFechaContratacion.setAttribute("required");
+  sedeSelect.setAttribute("required", "");
+  pickerFechaContratacion.setAttribute("required", "");
 }

@@ -39,7 +39,7 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
     return $usuarios;
   }
 
-  public function validarLogin($usuario, $contrasena): array | bool{
+  public function validarLogin($usuario, $contrasena): array | int{
     $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :usuario");
     $prepare->execute([
       "usuario" => $usuario
@@ -49,7 +49,7 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
     if (empty($usuarioEncontrado)){
       return -1;
     }
-    else if (isset($usuarioEncontrado) and !password_verify($contrasena, $usuarioEncontrado['contrasena'])){
+    else if (!password_verify($contrasena, $usuarioEncontrado['contrasena'])){
       return -2;
     }
     else if ($usuarioEncontrado['estado'] === 'inactivo'){
@@ -185,7 +185,8 @@ LEFT JOIN sede s      ON s.idSede = v.idSede";
        COALESCE(c.telefono,   v.telefono)   AS telefono,
         COALESCE(c.email,      v.email)      AS email,
        s.nombre AS sede,
-       s.idSede AS idSede
+       s.idSede AS idSede,
+       v.fechaContratacion AS fechaContratacion
 FROM usuario u
 JOIN rol r            ON r.idRol = u.idrol
 LEFT JOIN cliente c   ON c.idUsuario = u.idUsuario
@@ -199,16 +200,8 @@ WHERE u.idUsuario = :id");
   }
 
   public function actualizar($id, $contrasena, $estado, $idRol, $nombres, $apPaterno, $apMaterno, $dni, $telefono, $email, $fechaContratacion, $idSede = null){
-    $nombreUsuario = $this->generarNombreUsuario($nombres, $apPaterno);
-
-    $prepare = $this->bd->prepare("SELECT * FROM usuario WHERE nombreUsuario = :nombreUsuario and idUsuario != :id");
-    $prepare->execute([
-      "nombreUsuario" => $nombreUsuario,
-      "id" => $id
-    ]);
-    if ($prepare->rowCount() > 0){
-      return -1;
-    }
+    // El nombre de usuario (login) NO se regenera al editar: cambiar un nombre o apellido
+    // no debe cambiarle al usuario sus credenciales de acceso.
 
     $prepare = $this->bd->prepare("SELECT * FROM cliente WHERE dni = :dni and idUsuario != :id");
     $prepare->execute([
@@ -271,19 +264,17 @@ WHERE u.idUsuario = :id");
     try{
       if (!empty($contrasena)){
         $password_hash = password_hash($contrasena, PASSWORD_DEFAULT);
-        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, contrasena = :contrasena, estado = :estado WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE usuario SET contrasena = :contrasena, estado = :estado WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
-          "nombreUsuario" => $nombreUsuario,
           "contrasena" => $password_hash,
           "estado" => $estado,
         ]);
       }
       else{
-        $prepare = $this->bd->prepare("UPDATE usuario SET nombreUsuario = :nombreUsuario, estado = :estado WHERE idUsuario = :id");
+        $prepare = $this->bd->prepare("UPDATE usuario SET estado = :estado WHERE idUsuario = :id");
         $prepare -> execute([
           "id" => $id,
-          "nombreUsuario" => $nombreUsuario,
           "estado" => $estado,
         ]);
       }
@@ -372,9 +363,14 @@ WHERE u.idUsuario = :id");
   }
 
   public function generarNombreUsuario($nombre, $apPaterno){
-    $nombre = lcfirst(explode(" ", $nombre)[0]);
-    $apPaterno = lcfirst($apPaterno);
-    return "$nombre.$apPaterno@movilunac.pe";
+    // minúsculas, sin tildes/ñ, sin espacios ni símbolos (el usuario es un correo válido)
+    $limpiar = function ($t) {
+      $t = mb_strtolower(trim($t), 'UTF-8');
+      $t = strtr($t, ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n']);
+      return preg_replace('/[^a-z0-9]/', '', $t);
+    };
+    $primerNombre = $limpiar(explode(" ", trim($nombre))[0]);
+    return $primerNombre . '.' . $limpiar($apPaterno) . '@movilunac.pe';
   }
 
 

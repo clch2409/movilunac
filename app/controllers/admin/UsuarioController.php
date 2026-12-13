@@ -1,6 +1,7 @@
 
 <?php
 
+require_once __DIR__.'/../../core/Controller.php';
 require_once __DIR__.'/../../models/Usuario.php';
 require_once __DIR__.'/../../actions/LimpiarDatos.php';
 require_once __DIR__.'/../../models/Sede.php';
@@ -33,6 +34,7 @@ class UsuarioController extends Controller{
   }
 
   public function guardar(){
+    $this->soloPost("area=admin&c=usuario&a=index");
     $model = new Usuario();
     $resultado = $model->registrar(
       $_POST['password'],
@@ -44,7 +46,7 @@ class UsuarioController extends Controller{
       limpiarDatos($_POST['dni']),
       limpiarDatos($_POST['telefono']),
       $_POST['email'],
-      $_POST['fechaContratacion'],
+      $_POST['fechaContratacion'] ?? '',
       isset($_POST['idSede']) ? $_POST['idSede'] : null
     );
 
@@ -94,6 +96,7 @@ class UsuarioController extends Controller{
   }
 
   public function actualizar($id){
+    $this->soloPost("area=admin&c=usuario&a=index");
     $model = new Usuario();
     $resultado = $model->actualizar(
       $id,
@@ -106,7 +109,7 @@ class UsuarioController extends Controller{
       limpiarDatos($_POST['dni']),
       limpiarDatos($_POST['telefono']),
       $_POST['email'],
-      $_POST['fechaContratacion'],
+      $_POST['fechaContratacion'] ?? '',
       isset($_POST['idSede']) ? $_POST['idSede'] : null
     );
 
@@ -156,6 +159,7 @@ class UsuarioController extends Controller{
   }
 
   public function eliminar($id){
+    $this->soloPost("area=admin&c=usuario&a=index");
     $model = new Usuario();
     $resultado = $model->eliminar($id);
 

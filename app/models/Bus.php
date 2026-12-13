@@ -6,8 +6,8 @@ class Bus extends Model{
 
   const ESTADOS_BUS = [
     "disponible" => "disponible",
+    "en_viaje" => "en_viaje",
     "mantenimiento" => "mantenimiento",
-    "de_viaje" => "de_viaje",
     "inactivo" => "inactivo"
   ];
 

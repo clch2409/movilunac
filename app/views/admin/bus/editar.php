@@ -84,7 +84,7 @@
                     <select id="sede_id" name="idSede" class="form-control" required>
                         <option value="">Seleccione una sede...</option>
                         <?php foreach ($sedes as $sede): ?>
-                            <option value="<?= $sede['idSede'] ?>" <?= $bus['idSede'] === $sede['idSede'] ? 'selected' : '' ?>><?= $sede['nombre'] ?></option>
+                            <option value="<?= $sede['idSede'] ?>" <?= $bus['idSede'] === $sede['idSede'] ? 'selected' : '' ?>><?= htmlspecialchars((string)$sede['nombre']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>

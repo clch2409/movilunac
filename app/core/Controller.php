@@ -14,6 +14,20 @@ class Controller {
     exit;
   }
 
+  // Acciones que modifican datos solo se aceptan por POST
+  protected function soloPost($destino){
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+      $_SESSION['mensaje'] = "Método de solicitud no válido.";
+      $_SESSION['tipo_mensaje'] = 'error';
+      $this->redirigir($destino);
+    }
+  }
+
+  protected function mensaje($texto, $tipo = 'exito'){
+    $_SESSION['mensaje'] = $texto;
+    $_SESSION['tipo_mensaje'] = $tipo;
+  }
+
   protected function verificarRol($rol){
     if (!isset($_SESSION['idrol']) || $_SESSION['idrol'] != $rol){
       $_SESSION['mensaje'] = "Usted no tiene acceso a este apartado";

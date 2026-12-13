@@ -136,8 +136,9 @@
                     <input
                         type="date"
                         id="fecha-contratacion"
-                        name="fecha-contratacion"
+                        name="fechaContratacion"
                         class="form-control"
+                        value="<?= htmlspecialchars((string)($usuario['fechaContratacion'] ?? '')) ?>"
                         required
                     >
                 </div>
